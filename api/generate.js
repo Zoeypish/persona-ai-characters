@@ -1,6 +1,9 @@
 // Studio image generation (Shot builder → Generate). Signed-in creators only, for their own characters.
 //   GET  /api/generate           -> which model is on, and today's usage { user_used, site_used, limits }
 //   POST /api/generate { character, prompt, seed? } -> one image { image (base64 JPEG), mime, seed, model, usage }
+//   POST /api/generate { product, prompt, references? } -> one campaign image for a product (Campaigns page, admins only).
+//        references: the product photo URL(s). Only sent to models that accept a reference image (provider.refs);
+//        the free FLUX model doesn't, so it works from the words in the prompt alone.
 // Send the creator's Supabase session token as "Authorization: Bearer <access_token>".
 // Batches are made one image per request by Studio, so each request stays short and the daily limits apply per image.
 // Limits and the log live in Supabase (supabase/image-generation.sql). The provider is chosen in api/_lib/imagegen.js.
@@ -71,8 +74,13 @@ module.exports = handler(async (req, res) => {
   const token = userToken(req);
   if (!a.ok) throw new ApiError(503, notReady(a), "not_configured");
   const b = await body(req);
-  const slug = String(b.character || "").trim();
+  // Campaign images for a product are logged under "product-<id>". Only admins pass the ownership check for those
+  // (image_gen_claim allows admins any slug), so no extra SQL is needed for the limits.
+  const productId = b.product != null && /^\d{1,12}$/.test(String(b.product)) ? String(b.product) : null;
+  const slug = productId ? "product-" + productId : String(b.character || "").trim();
   if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(slug)) throw new ApiError(400, "Say which character (its slug).", "bad_request");
+  const refs = productId && a.provider.refs && Array.isArray(b.references)
+    ? b.references.filter((u) => typeof u === "string" && /^https:\/\/[^\s"'<>]{8,600}$/.test(u)).slice(0, 3) : [];
   let prompt;
   try { prompt = Gen.checkPrompt(b.prompt); } catch (e) { throw new ApiError(e.status, e.message, e.code); }
   // Only models that accept a seed get one (and it is saved, so a take can be remade). Others make a new random take each call.
@@ -83,10 +91,13 @@ module.exports = handler(async (req, res) => {
   const claim = await rpc(token, "image_gen_claim", {
     p_provider: a.id, p_model: a.info.name, p_slug: slug, p_prompt: prompt, p_seed: seed,
     p_user_limit: a.limits.per_creator, p_site_limit: a.limits.site,
+  }).catch((e) => {
+    if (productId && e.status === 403) throw new ApiError(403, "Only Persona admins can make campaign images for now.", "rejected");
+    throw e;
   });
   let result;
   try {
-    result = await a.provider.run({ prompt: Gen.withInventedFace(prompt), seed });
+    result = await a.provider.run({ prompt: Gen.withInventedFace(prompt), seed, refs });
   } catch (e) {
     await rpc(token, "image_gen_finish", { p_id: claim.id, p_ok: false }).catch(() => {});
     if (e instanceof Gen.GenError) throw new ApiError(e.status, e.message, e.code);
@@ -100,6 +111,7 @@ module.exports = handler(async (req, res) => {
     mime: jpg ? "image/jpeg" : result.mime,
     seed,
     model: a.info,
+    used_reference: refs.length > 0,
     usage: { user_used: claim.user_used, site_used: claim.site_used },
     limits: a.limits,
   });
