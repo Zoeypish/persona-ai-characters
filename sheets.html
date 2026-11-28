@@ -67,11 +67,16 @@
         img.alt = c.name + " character sheet"; img.src = URL.createObjectURL(blob);
         box.replaceChild(img, box.querySelector(".ph,img"));
         setSt(c, "Saving…");
-        var path = FOLDER + c.slug + "-" + Date.now() + ".jpg";
-        return sb.storage.from(BUCKET).upload(path, blob, { contentType: d.mime }).then(function (r) {
-          if (r.error) throw new Error("Made it, but couldn't save it: " + r.error.message);
-          setSt(c, "Saved ✓"); done[c.slug] = true;
-        });
+        // Fixed names (slug.jpg, then slug-2.jpg …) so the saved sheets can be found by their public link.
+        var save = function (n) {
+          var path = FOLDER + c.slug + (n > 1 ? "-" + n : "") + ".jpg";
+          return sb.storage.from(BUCKET).upload(path, blob, { contentType: d.mime }).then(function (r) {
+            if (r.error && n < 9 && /exist|duplicate|409/i.test(r.error.message + (r.error.statusCode || ""))) return save(n + 1);
+            if (r.error) throw new Error("Made it, but couldn't save it: " + r.error.message);
+            setSt(c, "Saved ✓"); done[c.slug] = true;
+          });
+        };
+        return save(1);
       })
       .catch(function (e) { setSt(c, e.message, true); throw e; });
   }
