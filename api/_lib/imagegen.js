@@ -9,6 +9,7 @@
 //   size       output size
 //   limits     default daily limits { per_creator, site } (override with GEN_DAILY_PER_CREATOR / GEN_DAILY_SITE)
 //   env        environment variables it needs
+//   seeds      true if the model accepts a seed (then the seed is saved in the origin record)
 //   run({ prompt, seed }) -> { image: Buffer, mime }
 "use strict";
 
@@ -33,12 +34,13 @@ const PROVIDERS = {
     size: "1024x1024",
     limits: { per_creator: 20, site: 80 },
     env: ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"],
-    async run({ prompt, seed }) {
+    seeds: false, // Cloudflare's flux-1-schnell rejects a seed; every call is already a new random take
+    async run({ prompt }) {
       const acct = process.env.CLOUDFLARE_ACCOUNT_ID.trim(), token = process.env.CLOUDFLARE_API_TOKEN.trim();
       const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(acct) + "/ai/run/@cf/black-forest-labs/flux-1-schnell", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: prompt.slice(0, 2048), steps: 4, seed }),
+        body: JSON.stringify({ prompt: prompt.slice(0, 2048), steps: 4 }),
       });
       const data = await readJson(r);
       if (!r.ok || data.success === false) {
@@ -65,6 +67,7 @@ const PROVIDERS = {
     size: "1024x1536",
     limits: { per_creator: 30, site: 300 },
     env: ["OPENAI_API_KEY"],
+    seeds: false,
     async run({ prompt }) {
       const r = await fetch("https://api.openai.com/v1/images/generations", {
         method: "POST",
