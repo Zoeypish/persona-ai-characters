@@ -51,12 +51,13 @@ function run(method, body, auth) {
   calls = [];
   r = await run("POST", { character: "nova-reyes", prompt: "Photo of a person, short silver bob, standing in a market.", seed: 42 });
   assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-  assert.strictEqual(r.body.image, JPEG); assert.strictEqual(r.body.seed, 42); assert.strictEqual(r.body.usage.site_used, 4);
+  assert.strictEqual(r.body.image, JPEG); assert.strictEqual(r.body.seed, null, "Cloudflare FLUX takes no seed"); assert.strictEqual(r.body.usage.site_used, 4);
   assert.deepStrictEqual(calls.map((c) => c.url.split("/").pop()), ["image_gen_claim", "flux-1-schnell", "image_gen_finish"]);
   assert.strictEqual(calls[0].auth, "Bearer " + JWT, "claims as the signed-in creator");
   assert.strictEqual(calls[0].body.p_site_limit, 80);
   assert.ok(calls[1].body.prompt.startsWith("Fictional person"), "invented-face line added");
-  assert.strictEqual(calls[1].body.seed, 42); assert.strictEqual(calls[1].body.steps, 4);
+  assert.ok(!("seed" in calls[1].body), "no seed sent to Cloudflare (it rejects one)"); assert.strictEqual(calls[1].body.steps, 4);
+  assert.strictEqual(calls[0].body.p_seed, null);
   assert.strictEqual(calls[2].body.p_ok, true); n++;
 
   // daily limit reached in Supabase: Cloudflare is never called

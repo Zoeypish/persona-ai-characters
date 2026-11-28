@@ -75,7 +75,9 @@ module.exports = handler(async (req, res) => {
   if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(slug)) throw new ApiError(400, "Say which character (its slug).", "bad_request");
   let prompt;
   try { prompt = Gen.checkPrompt(b.prompt); } catch (e) { throw new ApiError(e.status, e.message, e.code); }
-  const seed = Number.isInteger(b.seed) && b.seed >= 0 && b.seed < 2147483647 ? b.seed : Math.floor(Math.random() * 2147483646);
+  // Only models that accept a seed get one (and it is saved, so a take can be remade). Others make a new random take each call.
+  const seed = !a.provider.seeds ? null
+    : Number.isInteger(b.seed) && b.seed >= 0 && b.seed < 2147483647 ? b.seed : Math.floor(Math.random() * 2147483646);
 
   // Reserve the image first: checks the creator owns the character and the daily limits.
   const claim = await rpc(token, "image_gen_claim", {

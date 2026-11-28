@@ -123,7 +123,7 @@
       el.innerHTML = '<div class="gen-grid">' + tray.map(function (t, i) {
         return '<figure class="gen-item' + (t.keep ? " on" : "") + '"><img src="' + t.url + '" alt="Generated image ' + (i + 1) + '">' +
           '<figcaption><label><input type="checkbox" data-keep="' + i + '"' + (t.keep ? " checked" : "") + '> Keep</label>' +
-          '<small class="muted">' + esc(t.label || "") + ' · seed ' + t.seed + '</small></figcaption></figure>';
+          '<small class="muted">' + esc(t.label || "") + (t.seed != null ? ' · seed ' + t.seed : '') + '</small></figcaption></figure>';
       }).join("") + '</div>' +
         '<div class="gen-save"><button class="btn" type="button" id="gen-save"' + (kept ? "" : " disabled") + '>Save ' + kept + ' to ' + esc(c.name) + '</button>' +
         '<button class="linkbtn" type="button" id="gen-clear">Discard the rest</button>' +
@@ -149,7 +149,7 @@
         msg.textContent = "Saving " + take.length + "…"; msg.className = "ct-msg";
         return take.reduce(function (pr, t) {
           return pr.then(function () {
-            var origin = { tool: t.model, recipe: (t.prompt + "\n\nSeed: " + t.seed + "\nRecipe: " + JSON.stringify(t.recipe)).slice(0, 4000) };
+            var origin = { tool: t.model, recipe: (t.prompt + (t.seed != null ? "\n\nSeed: " + t.seed : "") + "\n\nRecipe: " + JSON.stringify(t.recipe)).slice(0, 4000) };
             return Studio.upload(c, [t.file], false, true, origin).then(function (ids) {
               var id = ids && ids[0];
               if (id && t.recipe) return ctx.tag(id, t.recipe).catch(function () {});
