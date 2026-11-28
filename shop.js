@@ -2,7 +2,7 @@
 // Reads persona_fashion_feed (supabase/fashion-feed.sql). Until that SQL is run it reads the product
 // table directly and applies the same rules in the browser (lib/fashion-rules.js).
 (function () {
-  var GROUPS = [["all", "All"], ["dresses", "Dresses"], ["outfits", "Outfits"], ["tops", "Shirts & tops"], ["jackets", "Jackets"]];
+  var GROUPS = [["all", "All"], ["luxury", "Luxury"], ["dresses", "Dresses"], ["outfits", "Outfits"], ["tops", "Shirts & tops"], ["jackets", "Jackets"]];
   var PAGE = 40;
   var params = new URLSearchParams(location.search);
   var cat = GROUPS.some(function (g) { return g[0] === params.get("g"); }) ? params.get("g") : "all";
@@ -44,7 +44,10 @@
     }
     return fallbackAll.then(function (byStore) {
       var out = [], lists = Object.keys(byStore).sort(function (a, b) { return hash(a) - hash(b); }).map(function (k) {
-        return byStore[k].filter(function (p) { return cat === "all" || p.category === cat; });
+        return byStore[k].filter(function (p) {
+          // Before the feed SQL is run there are no brand tiers, so Luxury falls back to price.
+          return cat === "all" || p.category === cat || (cat === "luxury" && (p.price_usd != null ? p.price_usd : p.price) >= 400);
+        });
       });
       for (var i = 0; lists.some(function (l) { return l.length > i; }); i++) lists.forEach(function (l) { if (l[i]) out.push(l[i]); });
       return out;
@@ -56,7 +59,9 @@
     var client = sb();
     if (!client) return Promise.reject(new Error("offline"));
     if (state.mode === "table") return fromTable(client).then(function (all) { return all.slice(offset, offset + PAGE); });
-    return client.rpc("persona_fashion_feed", { p_category: cat === "all" ? null : cat, p_limit: PAGE, p_offset: offset })
+    var args = { p_category: cat === "all" || cat === "luxury" ? null : cat, p_limit: PAGE, p_offset: offset };
+    if (cat === "luxury") args.p_tier = "luxury";
+    return client.rpc("persona_fashion_feed", args)
       .then(function (r) {
         if (r.error) { state.mode = "table"; return fetchPage(offset); }
         return r.data || [];

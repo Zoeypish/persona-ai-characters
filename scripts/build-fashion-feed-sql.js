@@ -6,24 +6,48 @@ const fs = require("fs");
 const path = require("path");
 const R = require("../lib/fashion-rules");
 
-const perStore = Number(process.argv[2]) || 120;
-const feed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "fashion-feed.json"), "utf8"));
+const perStore = Number(process.argv[2]) || 60;      // independent brands (data/fashion-feed.json)
+const perLuxury = Number(process.argv[3]) || 40;     // luxury labels (data/luxury-feed.json)
+const load = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", f), "utf8")); } catch (e) { return { report: [], rows: [] }; } };
+const feed = load("fashion-feed.json"), lux = load("luxury-feed.json");
 const q = (v) => (v == null ? "null" : "'" + String(v).replace(/'/g, "''") + "'");
 const arr = (a) => "array[" + (a || []).map(q).join(",") + "]::text[]";
 const re = (r) => q(r.source.replace(/\\b/g, "\\y"));
 
+// Labels shown under the Luxury filter: the new luxury fetch plus high-end labels already in the catalogue.
+const LUXURY_KNOWN = ["khaite.com", "bode.com", "cultgaia.com", "fearofgod.com", "mirrorpalais.com", "ullajohnson.com", "hanifa.co",
+  "ceciliebahnsen.com", "christopherjohnrogers.com", "christopheresber.com", "walesbonner.net", "kikokostadinov.com", "martine-rose.com",
+  "lirikamatoshi.com", "batsheva.com", "alemais.com", "ajeworld.com", "stinegoya.com", "maisiewilen.com", "ahluwalia.world",
+  "orseundiris.com", "rixo.co.uk", "aguabyaguabendita.com"];
+
 // Best-scoring pieces per brand, available, with a photo.
-const byStore = {};
-feed.rows.forEach((r) => {
-  r.title = String(r.title || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  if (!r.image || !r.available) return;
-  const cat = R.category(r.title, r.product_type), sc = R.score(r.title, r.product_type, r.tags, (r.images || []).length);
-  if (!cat || sc < 10) return;
-  (byStore[r.store_domain] = byStore[r.store_domain] || []).push(Object.assign(r, { _s: sc }));
-});
-const rows = [];
-Object.values(byStore).forEach((list) => rows.push(...list.sort((a, b) => b._s - a._s).slice(0, perStore)));
-const brands = feed.report.filter((b) => byStore[b.domain] && byStore[b.domain].length);
+function pick(src, cap) {
+  const byStore = {};
+  src.rows.forEach((r) => {
+    r.title = String(r.title || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (!r.image || !r.available) return;
+    const cat = R.category(r.title, r.product_type), sc = R.score(r.title, r.product_type, r.tags, (r.images || []).length);
+    if (!cat || sc < 10) return;
+    (byStore[r.store_domain] = byStore[r.store_domain] || []).push(Object.assign(r, { _s: sc }));
+  });
+  const rows = [];
+  // One colourway per style, so each brand shows different pieces.
+  const style = (t) => t.toLowerCase().split(/ - | in | – | — /)[0].replace(/[^a-z0-9]+/g, " ").trim();
+  Object.values(byStore).forEach((list) => {
+    const seen = new Set();
+    rows.push(...list.sort((a, b) => b._s - a._s).filter((r) => !seen.has(style(r.title)) && seen.add(style(r.title))).slice(0, cap));
+  });
+  return { rows, byStore, brands: src.report.filter((b) => byStore[b.domain] && byStore[b.domain].length) };
+}
+// Beachwear label at contemporary prices: not part of the luxury set.
+lux.rows = lux.rows.filter((r) => r.store_domain !== "sabinamusayev.com");
+const A = pick(feed, perStore), L = pick(lux, perLuxury);
+const seenIds = new Set(A.rows.map((r) => r.store_domain + ":" + r.external_id));
+const rows = A.rows.concat(L.rows.filter((r) => !seenIds.has(r.store_domain + ":" + r.external_id)));
+const byStore = Object.assign({}, A.byStore, L.byStore);
+const brands = A.brands.concat(L.brands.filter((b) => !A.brands.some((x) => x.domain === b.domain)));
+const luxuryDomains = [...new Set(LUXURY_KNOWN.concat(L.brands.map((b) => b.domain)))];
+console.log("luxury pieces", L.rows.length, "luxury labels", L.brands.length);
 
 const cols = ["store", "store_domain", "source", "external_id", "title", "product_type", "tags", "price", "sale_price", "currency",
   "link", "image", "images", "published_at", "available", "colour", "fetched_at", "last_seen_at"];
@@ -95,9 +119,16 @@ insert into public.persona_sources (name, domain) values
 ${brands.map((b) => `  (${q(b.name)}, ${q(b.domain)})`).join(",\n")}
 on conflict (domain) do nothing;
 
+-- Luxury and high-end labels (the Shop page's Luxury filter).
+alter table public.persona_sources add column if not exists tier text;
+update public.persona_sources set tier = 'luxury' where domain in (
+${luxuryDomains.map(q).join(", ")});
+
 -- The feed. p_category: 'dresses', 'outfits', 'tops', 'jackets' or null for all.
 -- Each brand's most striking pieces come first, brands take turns, and the order changes a little each day.
-create or replace function public.persona_fashion_feed(p_category text default null, p_limit integer default 40, p_offset integer default 0)
+drop function if exists public.persona_fashion_feed(text, integer, integer);
+create or replace function public.persona_fashion_feed(p_category text default null, p_limit integer default 40, p_offset integer default 0,
+                                                      p_tier text default null)
 returns table (id bigint, store text, title text, category text, price_usd numeric, sale_price_usd numeric, on_sale boolean,
                image text, images text[], link text)
 language sql stable security definer set search_path = public as $$
@@ -107,13 +138,14 @@ language sql stable security definer set search_path = public as $$
     from public.persona_products p
     where p.available and p.image is not null and p.feed_category is not null and p.feed_score >= 10
       and (p_category is null or p.feed_category = p_category)
+      and (p_tier is null or exists (select 1 from public.persona_sources s where s.domain = p.store_domain and s.tier = p_tier))
   )
   select id, store, title, feed_category, coalesce(price_usd, price), sale_price_usd, on_sale, image, images, link
   from pick
   order by rn, md5(store_domain || current_date::text)
   limit least(greatest(p_limit, 1), 100) offset greatest(p_offset, 0)
 $$;
-grant execute on function public.persona_fashion_feed(text, integer, integer) to anon, authenticated, service_role;
+grant execute on function public.persona_fashion_feed(text, integer, integer, text) to anon, authenticated, service_role;
 
 commit;
 

@@ -3,7 +3,7 @@
 -- Needs persona_products and supabase/shop-engine.sql (already run).
 --
 -- 1. Two columns on each product: which garment group it is in, and how visually striking it is.
--- 2. 34 new brands added to the nightly refresh (their 1805 most striking pieces are in the products files).
+-- 2. 88 new brands added to the nightly refresh (their 2886 most striking pieces are in the products files).
 -- 3. persona_fashion_feed(): the feed the Shop page reads, mixing brands so no brand repeats back to back.
 
 begin;
@@ -21,7 +21,7 @@ create or replace function public.persona_feed_category(p_title text, p_type tex
 language plpgsql immutable as $$
 declare t text := coalesce(p_title, ''); a text := coalesce(p_title, '') || ' ' || coalesce(p_type, '');
 begin
-  if a ~* '\y(kids?|baby|babies|toddler|girls|boys|bikini|swim|swimsuit|swimwear|pajamas?|pyjamas?|sleepwear|robe|earrings?|necklace|bracelet|bag|tote|shoes?|boots?|sandals?|placemats?|napkins?|tablecloth|pillow|cushion|candle|gift ?card|socks?|tights|underwear|briefs?|thong|mask|scrunchie|hair|headband)\y' then return null; end if;
+  if a ~* '\y(kids?|baby|babies|toddler|girls|boys|bikini|swim|swimsuit|swimwear|pajamas?|pyjamas?|sleepwear|robe|earrings?|necklace|bracelet|bag|tote|handle|clutch|purse|pouch|crossbody|wallet|shoes?|boots?|sandals?|placemats?|napkins?|tablecloth|pillow|cushion|candle|gift ?card|socks?|tights|underwear|briefs?|thong|mask|scrunchie|hair|headband)\y' then return null; end if;
   if t ~* '\y(set|co-?ord|two[- ]piece|2[- ]piece|matching|jumpsuit|playsuit|romper|catsuit|suit)\y' and not t ~* '\y(swim ?suit|bodysuit|suit bag|tea set|gift set)\y' then return 'outfits'; end if;
   if t ~* '\y(dress|dresses|gown|sundress|kaftan|caftan)\y' and not t ~* '\ydress (shirt|shoe|shoes|pant|pants|trouser)\y' then return 'dresses'; end if;
   if t ~* '\y(jacket|coat|blazer|bomber|trench|parka|gilet|cape|overcoat|peacoat|anorak|shacket|waistcoat)\y' and not t ~* '\y(coat hanger|petticoat)\y' then return 'jackets'; end if;
@@ -96,12 +96,73 @@ insert into public.persona_sources (name, domain) values
   ('Christopher Esber', 'christopheresber.com'),
   ('St. Agni', 'st-agni.com'),
   ('Rat & Boa', 'ratandboa.com'),
-  ('Oh Polly', 'ohpolly.com')
+  ('Oh Polly', 'ohpolly.com'),
+  ('Self-Portrait', 'self-portrait.com'),
+  ('Alessandra Rich', 'alessandrarich.com'),
+  ('Rodarte', 'rodarte.net'),
+  ('LaQuan Smith', 'laquansmith.com'),
+  ('Sergio Hudson', 'sergiohudson.com'),
+  ('Cinq à Sept', 'cinqasept.nyc'),
+  ('Veronica Beard', 'veronicabeard.com'),
+  ('Simkhai', 'simkhai.com'),
+  ('A.L.C.', 'alcltd.com'),
+  ('Taller Marmo', 'tallermarmo.com'),
+  ('Simone Rocha', 'simonerocha.com'),
+  ('Huishan Zhang', 'huishanzhang.com'),
+  ('Emilia Wickstead', 'emiliawickstead.com'),
+  ('Rebecca Vallance', 'rebeccavallance.com'),
+  ('Bec + Bridge', 'becandbridge.com'),
+  ('Johanna Ortiz', 'johannaortiz.com'),
+  ('Silvia Tcherassi', 'silviatcherassi.com'),
+  ('PatBO', 'patbo.com'),
+  ('Retrofête', 'retrofete.com'),
+  ('Area', 'area.nyc'),
+  ('David Koma', 'davidkoma.com'),
+  ('Nensi Dojaka', 'nensidojaka.com'),
+  ('Coperni', 'coperniparis.com'),
+  ('Ludovic de Saint Sernin', 'ludovicdesaintsernin.com'),
+  ('Dilara Findikoglu', 'dilarafindikoglu.com'),
+  ('Conner Ives', 'connerives.com'),
+  ('Chopova Lowena', 'chopovalowena.com'),
+  ('KNWLS', 'knwls.com'),
+  ('Yuhan Wang', 'yuhanwang.co.uk'),
+  ('Casablanca', 'casablancaparis.com'),
+  ('Amiri', 'amiri.com'),
+  ('Rhude', 'rh-ude.com'),
+  ('Gallery Dept.', 'gallerydept.com'),
+  ('Who Decides War', 'whodecideswar.com'),
+  ('Willy Chavarria', 'willychavarria.com'),
+  ('Marine Serre', 'marineserre.com'),
+  ('Hellessy', 'hellessy.com'),
+  ('Aknvas', 'aknvas.com'),
+  ('Shona Joy', 'shonajoy.com'),
+  ('Hunza G', 'hunzag.com'),
+  ('The Attico', 'theattico.com'),
+  ('Erdem', 'erdem.com'),
+  ('Oscar de la Renta', 'oscardelarenta.com'),
+  ('Altuzarra', 'altuzarra.com'),
+  ('Proenza Schouler', 'proenzaschouler.com'),
+  ('Gabriela Hearst', 'gabrielahearst.com'),
+  ('Jason Wu', 'jasonwustudio.com'),
+  ('Prabal Gurung', 'prabalgurung.com'),
+  ('Tanya Taylor', 'tanyataylor.com'),
+  ('Hervé Léger', 'herveleger.com'),
+  ('Cult Gaia', 'cultgaia.com'),
+  ('Rachel Gilbert', 'rachelgilbert.com'),
+  ('Badgley Mischka', 'badgleymischka.com'),
+  ('Monique Lhuillier', 'moniquelhuillier.com')
 on conflict (domain) do nothing;
+
+-- Luxury and high-end labels (the Shop page's Luxury filter).
+alter table public.persona_sources add column if not exists tier text;
+update public.persona_sources set tier = 'luxury' where domain in (
+'khaite.com', 'bode.com', 'cultgaia.com', 'fearofgod.com', 'mirrorpalais.com', 'ullajohnson.com', 'hanifa.co', 'ceciliebahnsen.com', 'christopherjohnrogers.com', 'christopheresber.com', 'walesbonner.net', 'kikokostadinov.com', 'martine-rose.com', 'lirikamatoshi.com', 'batsheva.com', 'alemais.com', 'ajeworld.com', 'stinegoya.com', 'maisiewilen.com', 'ahluwalia.world', 'orseundiris.com', 'rixo.co.uk', 'aguabyaguabendita.com', 'self-portrait.com', 'alessandrarich.com', 'rodarte.net', 'laquansmith.com', 'sergiohudson.com', 'cinqasept.nyc', 'veronicabeard.com', 'simkhai.com', 'alcltd.com', 'tallermarmo.com', 'simonerocha.com', 'huishanzhang.com', 'emiliawickstead.com', 'rebeccavallance.com', 'becandbridge.com', 'johannaortiz.com', 'silviatcherassi.com', 'patbo.com', 'retrofete.com', 'area.nyc', 'davidkoma.com', 'nensidojaka.com', 'coperniparis.com', 'ludovicdesaintsernin.com', 'dilarafindikoglu.com', 'connerives.com', 'chopovalowena.com', 'knwls.com', 'yuhanwang.co.uk', 'casablancaparis.com', 'amiri.com', 'rh-ude.com', 'gallerydept.com', 'whodecideswar.com', 'willychavarria.com', 'marineserre.com', 'hellessy.com', 'aknvas.com', 'shonajoy.com', 'hunzag.com', 'theattico.com', 'erdem.com', 'oscardelarenta.com', 'altuzarra.com', 'proenzaschouler.com', 'gabrielahearst.com', 'jasonwustudio.com', 'prabalgurung.com', 'tanyataylor.com', 'herveleger.com', 'rachelgilbert.com', 'badgleymischka.com', 'moniquelhuillier.com');
 
 -- The feed. p_category: 'dresses', 'outfits', 'tops', 'jackets' or null for all.
 -- Each brand's most striking pieces come first, brands take turns, and the order changes a little each day.
-create or replace function public.persona_fashion_feed(p_category text default null, p_limit integer default 40, p_offset integer default 0)
+drop function if exists public.persona_fashion_feed(text, integer, integer);
+create or replace function public.persona_fashion_feed(p_category text default null, p_limit integer default 40, p_offset integer default 0,
+                                                      p_tier text default null)
 returns table (id bigint, store text, title text, category text, price_usd numeric, sale_price_usd numeric, on_sale boolean,
                image text, images text[], link text)
 language sql stable security definer set search_path = public as $$
@@ -111,13 +172,14 @@ language sql stable security definer set search_path = public as $$
     from public.persona_products p
     where p.available and p.image is not null and p.feed_category is not null and p.feed_score >= 10
       and (p_category is null or p.feed_category = p_category)
+      and (p_tier is null or exists (select 1 from public.persona_sources s where s.domain = p.store_domain and s.tier = p_tier))
   )
   select id, store, title, feed_category, coalesce(price_usd, price), sale_price_usd, on_sale, image, images, link
   from pick
   order by rn, md5(store_domain || current_date::text)
   limit least(greatest(p_limit, 1), 100) offset greatest(p_offset, 0)
 $$;
-grant execute on function public.persona_fashion_feed(text, integer, integer) to anon, authenticated, service_role;
+grant execute on function public.persona_fashion_feed(text, integer, integer, text) to anon, authenticated, service_role;
 
 commit;
 
