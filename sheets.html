@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character sheets — Persona</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .sheets { max-width: 1100px; margin: 0 auto; padding: 32px 16px 80px; }
+  .sheets h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 44px; margin: 0 0 8px; }
+  .sheets .lead { color: var(--muted); margin: 0 0 24px; max-width: 640px; }
+  .sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 24px; }
+  .sheet-card { border: 1px solid var(--line, #e5e5e5); border-radius: 14px; padding: 12px; }
+  .sheet-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 500; }
+  .sheet-card .st { color: var(--muted); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+  .sheet-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #f2f2f2; display: block; }
+  .sheet-card .ph { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #f4f4f4; }
+  .sheets .err { color: #b3261e; }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main class="sheets">
+  <div class="eyebrow">Persona House</div>
+  <h1>Character sheets</h1>
+  <p class="lead">Makes one character-sheet image (front, side, back and a close-up) for each of the 5 picked characters, using the free image model. Each image is saved to Persona's storage so it can be shared. Uses 5 of today's free images.</p>
+  <p id="who" class="lead"></p>
+  <button class="btn" id="go" disabled>Make the 5 sheets</button>
+  <p id="msg" class="lead" style="margin-top:12px"></p>
+  <div class="sheet-grid" id="grid"></div>
+</main>
+<script src="vendor/supabase-js-2.119.0.js"></script>
+<script src="config.js"></script>
+<script src="api/config"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var PICK = ["aurelie-voss", "rafaela-cruz", "delphine-arkwright", "zuri-mensah", "tallulah-reyes"];
+  var BUCKET = "character-images", FOLDER = "house-sheets/batch1/";
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = window.PERSONA_CONFIG || {}, sb = null, list = [], done = {};
+  try { sb = window.supabase.createClient(cfg.supabaseUrl.trim().replace(/\/+$/, ""), (cfg.supabaseAnonKey || cfg.supabasePublishableKey || "").trim(), { auth: { persistSession: true, flowType: "pkce" } }); } catch (e) {}
+
+  function card(c) {
+    var d = document.createElement("div"); d.className = "sheet-card"; d.id = "c-" + c.slug;
+    d.innerHTML = "<h3></h3><div class='st'>Waiting</div><div class='ph'></div>";
+    d.querySelector("h3").textContent = c.name; $("grid").appendChild(d); return d;
+  }
+  function setSt(c, t, bad) { var s = $("c-" + c.slug).querySelector(".st"); s.textContent = t; s.className = "st" + (bad ? " err" : ""); }
+  function b64ToBlob(b64, mime) { var bin = atob(b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], { type: mime }); }
+
+  function one(c, token) {
+    setSt(c, "Making the image… (about 10 seconds)");
+    return fetch("api/generate", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ character: c.slug, prompt: c.sheet_prompt }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error((d.error && d.error.message) || "Error " + r.status); return d; }); })
+      .then(function (d) {
+        var blob = b64ToBlob(d.image, d.mime), box = $("c-" + c.slug), img = document.createElement("img");
+        img.alt = c.name + " character sheet"; img.src = URL.createObjectURL(blob);
+        box.replaceChild(img, box.querySelector(".ph,img"));
+        setSt(c, "Saving…");
+        var path = FOLDER + c.slug + "-" + Date.now() + ".jpg";
+        return sb.storage.from(BUCKET).upload(path, blob, { contentType: d.mime }).then(function (r) {
+          if (r.error) throw new Error("Made it, but couldn't save it: " + r.error.message);
+          setSt(c, "Saved ✓"); done[c.slug] = true;
+        });
+      })
+      .catch(function (e) { setSt(c, e.message, true); throw e; });
+  }
+
+  Promise.all([
+    fetch("templates/characters/twenty.json").then(function (r) { return r.json(); }),
+    sb ? sb.auth.getSession().then(function (r) { return r.data.session; }) : Promise.resolve(null),
+  ]).then(function (res) {
+    list = res[0].characters.filter(function (c) { return PICK.indexOf(c.slug) >= 0; });
+    list.forEach(card);
+    var s = res[1];
+    if (!s) { $("who").innerHTML = "Please <a href='login.html'>sign in</a> first, then come back to this page."; return; }
+    $("who").textContent = "Signed in as " + (s.user.email || "you") + ".";
+    $("go").disabled = false;
+    $("go").onclick = function () {
+      $("go").disabled = true; $("msg").textContent = "";
+      var chain = Promise.resolve();
+      list.forEach(function (c) { if (!done[c.slug]) chain = chain.then(function () { return one(c, s.access_token).catch(function () {}); }); });
+      chain.then(function () { var ok = Object.keys(done).length; $("msg").textContent = ok + " of " + list.length + " saved." + (ok < list.length ? " Press the button again to retry the rest." : " Done, you can tell Claude."); $("go").disabled = ok === list.length; });
+    };
+  }).catch(function (e) { $("msg").textContent = "Couldn't load: " + e.message; });
+})();
+</script>
+</body>
+</html>
