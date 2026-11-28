@@ -5,7 +5,13 @@
   var LABEL = { face: "Face", body: "Body", hair: "Hair", wardrobe: "Outfit", camera: "Camera", light: "Light", location: "Location",
     scene: "Scene", motion: "Motion", mood: "Mood", pose: "Pose" };
   var PAGE = 24, AUTHOR = "Persona House";
-  var S = { looks: [], q: "", tag: "all", shown: PAGE };
+  var S = { looks: [], q: "", tag: "all", shown: PAGE, open: false };
+  // The tray: blocks picked from any looks, kept in this browser so picks survive paging, search and reloads.
+  var TRAY_KEY = "persona-tray-v1", INBOX = "persona-combine-inbox";
+  var tray = (function () { try { var t = JSON.parse(localStorage.getItem(TRAY_KEY)); return Array.isArray(t) ? t : []; } catch (e) { return []; } })();
+  function saveTray() { try { localStorage.setItem(TRAY_KEY, JSON.stringify(tray)); } catch (e) {} }
+  function inTray(n, t) { return tray.some(function (x) { return x.n === n && x.t === t; }); }
+  function byN(n) { return S.looks.filter(function (l) { return l.n === n; })[0]; }
   var grid = document.getElementById("lib-grid");
 
   function h(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -53,7 +59,7 @@
   function card(look) {
     var rows = ORDER.filter(function (t) { return look.b[t]; }).map(function (t) {
       return '<details class="lib-blob" data-type="' + t + '"><summary><span class="lib-blob-name">' + LABEL[t] + '</span>' +
-        '<span class="lib-blob-view">View JSON</span><button class="lib-copy" data-copy="' + t + '" type="button">Copy</button></summary>' +
+        '<span class="lib-blob-view">View JSON</span>' + addBtn(look.n, t) + '<button class="lib-copy" data-copy="' + t + '" type="button">Copy</button></summary>' +
         '<pre></pre></details>';
     }).join("");
     var url = "https://www.pinterest.com/pin/" + look.pin + "/";
@@ -67,9 +73,63 @@
         '<div class="lib-tags">' + look.tags.map(function (t) { return '<button type="button" data-tag="' + h(t) + '">' + h(t) + '</button>'; }).join("") + '</div>' +
       '</div>' +
       '<div class="lib-blobs">' + rows + '</div>' +
-      '<div class="lib-all"><button class="chip" data-all="copy" type="button">Copy all blocks</button>' +
+      '<div class="lib-all">' + lookBtn(look) + '<button class="chip" data-all="copy" type="button">Copy all blocks</button>' +
         '<button class="chip" data-all="download" type="button">Download .json</button></div>' +
     '</article>';
+  }
+
+  function addBtn(n, t) {
+    var on = inTray(n, t);
+    return '<button class="lib-add' + (on ? " on" : "") + '" data-add="' + t + '" type="button" aria-pressed="' + on + '" title="' + (on ? "Remove from your picks" : "Add to your picks") + '">' + (on ? "Added" : "+ Add") + "</button>";
+  }
+  function lookBtn(look) {
+    var all = ORDER.every(function (t) { return !look.b[t] || inTray(look.n, t); });
+    return '<button class="chip lib-addlook' + (all ? " on" : "") + '" data-all="add" type="button">' + (all ? "Look added" : "Add whole look") + "</button>";
+  }
+  function syncCards() {
+    grid.querySelectorAll(".lib-card").forEach(function (c) {
+      var n = +c.dataset.n;
+      c.querySelectorAll(".lib-add").forEach(function (b) { var t = b.dataset.add; b.outerHTML = addBtn(n, t); });
+      var lb = c.querySelector(".lib-addlook"), l = byN(n); if (lb && l) lb.outerHTML = lookBtn(l);
+    });
+  }
+  function trayBlocks() { return tray.map(function (x) { var l = byN(x.n); return l && l.b[x.t] ? block(l, x.t) : null; }).filter(Boolean); }
+  // Combine holds one block of each kind, so when two of a kind are picked, the one added last is used.
+  function trayRecipe() {
+    var by = {}, inc = {};
+    tray.forEach(function (x) { var l = byN(x.n); if (l && l.b[x.t]) { by[x.t] = x.t + "@" + l.name + "/v1"; inc[x.t] = block(l, x.t); } });
+    var r = { persona_character: 1, name: null, blocks: {}, remix_of: null, included: [] };
+    ORDER.forEach(function (t) { if (by[t]) { r.blocks[t] = by[t]; r.included.push(inc[t]); } });
+    return r;
+  }
+  function renderTray() {
+    var el = document.getElementById("lib-tray");
+    if (!el) { el = document.createElement("aside"); el.id = "lib-tray"; el.className = "lib-tray"; el.setAttribute("aria-label", "Your picks"); document.body.appendChild(el); }
+    document.body.classList.toggle("has-tray", tray.length > 0);
+    if (!tray.length) { el.hidden = true; S.open = false; return; }
+    el.hidden = false;
+    var kinds = {}; tray.forEach(function (x) { kinds[x.t] = (kinds[x.t] || 0) + 1; });
+    var dup = Object.keys(kinds).filter(function (t) { return kinds[t] > 1; });
+    var list = tray.map(function (x, i) {
+      var l = byN(x.n); if (!l) return "";
+      return '<li><span class="lib-tray-kind">' + h(LABEL[x.t] || x.t) + '</span><span class="lib-tray-from">' + n3(l.n) + " " + h(l.title) + "</span>" +
+        '<button type="button" class="linkbtn" data-tray-rm="' + i + '" aria-label="Remove">Remove</button></li>';
+    }).join("");
+    el.innerHTML = '<div class="lib-tray-bar">' +
+        '<button type="button" class="lib-tray-toggle" data-tray="toggle" aria-expanded="' + S.open + '"><b>' + tray.length + "</b> " + (tray.length === 1 ? "block" : "blocks") + " picked " + (S.open ? "▾" : "▴") + "</button>" +
+        '<div class="lib-tray-acts"><button type="button" class="chip" data-tray="copy">Copy all ' + tray.length + '</button>' +
+        '<button type="button" class="chip" data-tray="download">Download</button>' +
+        '<button type="button" class="btn" data-tray="combine">Open in Combine</button></div>' +
+      "</div>" +
+      (S.open ? '<div class="lib-tray-body"><ol>' + list + "</ol>" +
+        (dup.length ? '<p class="lib-tray-note">Combine uses one of each kind, so for ' + dup.map(function (t) { return (LABEL[t] || t).toLowerCase(); }).join(", ") +
+          " it takes the one you added last. Copy all and Download keep every pick.</p>" : "") +
+        '<button type="button" class="linkbtn" data-tray="clear">Clear all</button></div>' : "");
+  }
+  function toggleTray(n, t) {
+    var i = -1; tray.forEach(function (x, k) { if (x.n === n && x.t === t) i = k; });
+    if (i > -1) tray.splice(i, 1); else tray.push({ n: n, t: t });
+    saveTray(); syncCards(); renderTray();
   }
 
   function render() {
@@ -92,12 +152,32 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target;
-    if (t.dataset.copy) {
+    if (t.dataset.add) {
+      e.preventDefault(); e.stopPropagation();
+      toggleTray(lookOf(t).n, t.dataset.add);
+    } else if (t.dataset.trayRm) {
+      tray.splice(+t.dataset.trayRm, 1); saveTray(); syncCards(); renderTray();
+    } else if (t.dataset.tray) {
+      var a = t.dataset.tray;
+      if (a === "toggle") { S.open = !S.open; renderTray(); }
+      else if (a === "copy") copy(t, JSON.stringify(trayBlocks(), null, 2));
+      else if (a === "download") download("persona-picks.json", trayBlocks());
+      else if (a === "clear") { tray = []; saveTray(); syncCards(); renderTray(); }
+      else if (a === "combine") {
+        try { localStorage.setItem(INBOX, JSON.stringify(trayRecipe())); } catch (err) {}
+        location.href = "studio.html";
+      }
+    } else if (t.dataset.copy) {
       e.preventDefault(); e.stopPropagation();
       copy(t, JSON.stringify(block(lookOf(t), t.dataset.copy), null, 2));
     } else if (t.dataset.all) {
       var look = lookOf(t);
-      if (t.dataset.all === "copy") copy(t, JSON.stringify(recipe(look), null, 2));
+      if (t.dataset.all === "add") {
+        var missing = ORDER.filter(function (x) { return look.b[x] && !inTray(look.n, x); });
+        if (missing.length) missing.forEach(function (x) { tray.push({ n: look.n, t: x }); });
+        else tray = tray.filter(function (x) { return x.n !== look.n; });
+        saveTray(); syncCards(); renderTray();
+      } else if (t.dataset.all === "copy") copy(t, JSON.stringify(recipe(look), null, 2));
       else download("persona-look-" + n3(look.n) + ".json", recipe(look));
     } else if (t.dataset.chip || t.dataset.tag) {
       S.tag = t.dataset.chip || t.dataset.tag; S.shown = PAGE; render();
@@ -120,6 +200,6 @@
   var tagParam = new URLSearchParams(location.search).get("tag");
   if (tagParam) S.tag = tagParam;
   fetch("templates/library.json").then(function (r) { return r.json(); }).then(function (d) {
-    S.looks = d.looks || []; render();
+    S.looks = d.looks || []; render(); renderTray();
   }).catch(function () { grid.innerHTML = '<p class="empty-pins">The library didn\'t load. Refresh to try again.</p>'; });
 })();

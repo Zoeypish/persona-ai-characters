@@ -80,3 +80,8 @@ Images of Lil Miquela, Imma and Aitana López belong to their creators and are s
 pin; nothing is copied from it except our written description. Faces are invented. Source notes: `templates/library/`;
 rebuild with `node scripts/build-library.js` (writes `templates/library.json` and `supabase/house-library.sql`).
 Run `supabase/house-library.sql` once (after `character-blocks.sql`) to make the blocks show up in Combine.
+
+Picks: "+ Add" on any block (or "Add whole look") puts it in a tray at the bottom of the page. Picks add up across looks, pages and
+searches, and are kept in this browser (`persona-tray-v1`). The tray copies or downloads every pick as one JSON list, and
+"Open in Combine" hands one block of each kind (the last one added) to Studio > Combine through `persona-combine-inbox`, which
+survives the sign-in step.

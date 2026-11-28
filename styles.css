@@ -601,3 +601,31 @@ footer { padding: 20px var(--gutter); font-size: 11px; }
 .lib-all .chip.ok { background: #1f7a3a; color: #fff; }
 .lib-more { display: flex; justify-content: center; margin-top: 8px; }
 @media (max-width: 480px) { .nav-lib span { display: none; } .nav-lib { padding: 0 10px; } }
+
+/* Library picks: "+ Add" on each block, and a tray at the bottom that adds them up */
+.lib-add { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.lib-add:hover { border-color: var(--ink); }
+.lib-add.on { background: #e8f3ec; border-color: #1f7a3a; color: #1f7a3a; }
+.lib-all .chip.lib-addlook.on { background: #e8f3ec; color: #1f7a3a; }
+body.has-tray { padding-bottom: 96px; }
+.lib-tray { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); z-index: 50;
+  background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 12px 40px rgba(0,0,0,.16); overflow: hidden; }
+.lib-tray-bar { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; flex-wrap: wrap; }
+.lib-tray-toggle { border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; margin-right: auto; }
+.lib-tray-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.lib-tray-acts .chip { height: 36px; font-size: 13px; }
+.lib-tray-acts .chip.ok { background: #1f7a3a; color: #fff; }
+.lib-tray-acts .btn { height: 36px; padding: 0 16px; font-size: 13px; text-transform: none; letter-spacing: 0; white-space: nowrap; border-radius: 999px; justify-content: center; }
+.lib-tray-body { border-top: 1px solid var(--line); padding: 10px 16px 14px; max-height: 45vh; overflow: auto; }
+.lib-tray-body ol { list-style: none; margin: 0 0 8px; padding: 0; }
+.lib-tray-body li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+.lib-tray-body li + li { border-top: 1px solid var(--line); }
+.lib-tray-kind { font-weight: 500; min-width: 70px; }
+.lib-tray-from { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-tray-note { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+@media (max-width: 600px) {
+  .lib-tray { bottom: 8px; width: calc(100% - 16px); }
+  .lib-tray-acts { width: 100%; }
+  .lib-tray-acts .btn { flex: 1; }
+  body.has-tray { padding-bottom: 140px; }
+}

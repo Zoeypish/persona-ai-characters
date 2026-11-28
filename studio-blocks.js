@@ -499,6 +499,9 @@
         return ch ? Studio.all(ch).then(function (l) { return l.map(function (im) { return { slug: c.slug, src: im.src }; }); }, function () { return []; }) : [];
       })).then(function (r) { S.images = [].concat.apply([], r); });
       return S.ready.then(function () {
+        // Picks sent from the Library page wait in this browser (so they survive the sign-in step).
+        var inbox = null; try { inbox = localStorage.getItem("persona-combine-inbox"); localStorage.removeItem("persona-combine-inbox"); } catch (e) {}
+        if (inbox) { try { importShared(inbox); say("Your Library picks are in. Name it, swap any block, and save it as a character."); return; } catch (e) { say("Your Library picks couldn't be read.", true); } }
         var m = /#(block|combo)=([^&]+)/.exec(location.hash);
         if (m) {
           history.replaceState(null, "", location.pathname + location.search);
@@ -508,6 +511,9 @@
       });
     },
     close: function () { var p = $("cb-panel"); if (p) p.hidden = true; var d = $("cb-dialog"); if (d && d.open) d.close(); },
-    hasLink: function () { return /#(block|combo)=/.test(location.hash); },
+    hasLink: function () {
+      var inbox = null; try { inbox = localStorage.getItem("persona-combine-inbox"); } catch (e) {}
+      return !!inbox || /#(block|combo)=/.test(location.hash);
+    },
   };
 })();
