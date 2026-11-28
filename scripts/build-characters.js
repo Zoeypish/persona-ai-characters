@@ -51,10 +51,11 @@ function sheetPrompt(by) {
   const p = (t) => Blocks.phrase(by[t]);
   const w = by.wardrobe.data;
   return [
-    "Character reference sheet of one fictional woman, the same person shown four times side by side on a plain light grey seamless studio background:",
-    "full-body front view, full-body side profile, full-body back view, and a large head-and-shoulders close-up portrait.",
-    "Identical face, hair and outfit in every view. Clean fashion design turnaround sheet, even soft studio light, sharp detail, no text, no labels.",
-    "Face: " + p("face") + ".",
+    "Photorealistic fashion photograph, real human model, not an illustration, not anime, not a drawing, not 3D render.",
+    "A photo contact sheet of one real woman shot in a photo studio against a plain light grey seamless paper backdrop, four photos in a 2x2 grid:",
+    "full-body front view, full-body side profile, full-body back view, and a head-and-shoulders close-up portrait.",
+    "Same woman, same face, hair and outfit in all four photos. Shot on a Canon EOS R5, 85mm lens, natural skin texture with visible pores, soft studio strobe light, editorial lookbook, no text.",
+    "Her face: " + p("face") + ".",
     "Hair: " + p("hair") + ".",
     "Body: " + p("body") + ".",
     "Outfit: " + w.outfit + (w.palette ? " (palette " + [].concat(w.palette).join(", ") + ")" : "") + ".",
