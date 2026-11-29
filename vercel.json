@@ -40,6 +40,14 @@
     {
       "source": "/api/postback",
       "destination": "/api/shop?action=postback"
+    },
+    {
+      "source": "/api/v1/publish",
+      "destination": "/api/v1/images?action=publish"
+    },
+    {
+      "source": "/api/v1/templates",
+      "destination": "/api/v1/me?action=templates"
     }
   ]
 }

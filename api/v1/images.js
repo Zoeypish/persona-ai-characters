@@ -1,11 +1,17 @@
 // GET  /api/v1/images?character=<slug> — a character's uploaded images.
 // POST /api/v1/images — add one: { character, image_url | image_base64 | openaiFileIdRefs, live?, as_profile_photo?,
 //                                  recipe?, spec_version?, self_check? }  (the last three feed the drift guard)
+// POST /api/v1/publish (rewritten here as ?action=publish) — show or hide an image: { image_id, live }
 // New images are drafts (hidden) unless live is true; the creator picks which to publish in Studio.
 const { Persona, apiKey, send, body, handler, ApiError } = require("../_lib/persona");
 const { faceMatch } = require("../_lib/facematch");
 module.exports = handler(async (req, res) => {
   const key = apiKey(req);
+  if ((req.query || {}).action === "publish") {
+    if (req.method !== "POST") throw new ApiError(405, "Use POST.", "method");
+    const b = await body(req);
+    return send(res, 200, await Persona.setLive(key, b.image_id, b.live !== false));
+  }
   if (req.method === "GET") return send(res, 200, { images: await Persona.listImages(key, (req.query || {}).character) });
   if (req.method === "POST") {
     const b = await body(req);
