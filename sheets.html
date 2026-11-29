@@ -28,9 +28,9 @@
 <main class="sheets">
   <div class="eyebrow">Persona House</div>
   <h1>Character sheets</h1>
-  <p class="lead">Makes one character-sheet image (front, side, back and a close-up) for each of the 5 picked characters, using the free image model. Each image is saved to Persona's storage so it can be shared. Uses 5 of today's free images.</p>
+  <p class="lead">Makes one character-sheet image (front, side, back and a close-up) for each of the 5 picked characters, using the free image model. Each image is saved to Persona's storage so it can be shared. Uses one of today's free images per character.</p>
   <p id="who" class="lead"></p>
-  <button class="btn" id="go" disabled>Make the 5 sheets</button>
+  <button class="btn" id="go" disabled>Make the sheets</button>
   <p id="msg" class="lead" style="margin-top:12px"></p>
   <div class="sheet-grid" id="grid"></div>
 </main>
@@ -44,6 +44,9 @@
 (function () {
   "use strict";
   var PICK = ["aurelie-voss", "rafaela-cruz", "delphine-arkwright", "zuri-mensah", "tallulah-reyes"];
+  // sheets.html?only=slug,slug remakes just those (the new take is saved as slug-2.jpg, slug-3.jpg …).
+  var only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(function (x) { return PICK.indexOf(x) >= 0; });
+  if (only.length) PICK = only;
   var BUCKET = "character-images", FOLDER = "house-sheets/batch1/";
   var $ = function (id) { return document.getElementById(id); };
   var cfg = window.PERSONA_CONFIG || {}, sb = null, list = [], done = {};
