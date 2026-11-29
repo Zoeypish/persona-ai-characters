@@ -75,7 +75,8 @@
   <section class="ct-sec" id="s4" hidden>
     <h2>4. Publish</h2>
     <p class="sub" id="quota"></p>
-    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:16px"><input type="checkbox" id="golive" checked> Put the chosen images live on the homepage right away</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="golive" checked> Put the chosen images live on the homepage right away</label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:16px"><input type="checkbox" id="rights" style="margin-top:4px"> <span>I have the rights to these images, and my character doesn't copy a real person without consent. <a href="content-policy.html" style="text-decoration:underline">Content Policy</a></span></label>
     <button class="btn" id="publish">Create character on Persona</button>
     <p class="ct-msg" id="msg3" role="status"></p>
   </section>
@@ -216,7 +217,7 @@
     var a = e.target.closest("[data-ava]"); if (a) { e.preventDefault(); var n = +a.dataset.ava.slice(1); imgs.forEach(function (im, i) { im.avatar = i === n ? !im.avatar : false; }); renderImgs(); return; }
   };
   $("imgs").onchange = function (e) { var c = e.target.closest("[data-pick]"); if (c) { imgs[+c.dataset.pick].pick = c.checked; renderImgs(); } };
-  function addFile(f, label) { imgs.push({ file: f, url: URL.createObjectURL(f), pick: true, avatar: !imgs.some(function (x) { return x.avatar; }), label: label }); }
+  function addFile(f, label) { imgs.push({ tool: "", prompt: "", file: f, url: URL.createObjectURL(f), pick: true, avatar: !imgs.some(function (x) { return x.avatar; }), label: label }); }
   $("own").onchange = function (e) { Array.prototype.forEach.call(e.target.files, function (f) { if (/^image\//.test(f.type)) addFile(f, "yours"); }); e.target.value = ""; renderImgs(); };
   $("draw").onclick = function () {
     readSheet();
@@ -229,7 +230,7 @@
     var errors = [];
     Promise.all(prompts.map(function (p, i) {
       return drawOne(p).then(function (f) {
-        var s = slots[i]; s.file = f; s.url = URL.createObjectURL(f); s.pick = true; s.avatar = !imgs.some(function (x) { return x.avatar; }); renderImgs();
+        var s = slots[i]; s.file = f; s.prompt = p; s.tool = "OpenAI " + ($("imodel").value.trim() || "gpt-image-1"); s.url = URL.createObjectURL(f); s.pick = true; s.avatar = !imgs.some(function (x) { return x.avatar; }); renderImgs();
       }, function (e) { errors.push(e.message); imgs.splice(imgs.indexOf(slots[i]), 1); renderImgs(); });
     })).then(function () {
       b.disabled = false; b.textContent = "Make more images";
@@ -252,11 +253,13 @@
     readSheet(); if (!sheet.name) { say("msg3", "Give your character a name.", true); return; }
     var b = this; b.disabled = true; b.textContent = "Publishing…"; say("msg3", "");
     var ava = imgs.filter(function (im) { return im.url && im.avatar; })[0];
-    var gallery = imgs.filter(function (im) { return im.url && im.pick && !im.avatar; }).map(function (im) { return im.file; });
-    var bio = sheet.bio;
-    Studio.createCharacter({ name: sheet.name, handle: sheet.handle, bio: bio, avatar: ava && ava.file }, user).then(function (c) {
-      var take = gallery.slice(0, left);
-      return (take.length ? Studio.upload(c, take, $("golive").checked) : Promise.resolve()).then(function () { return c; });
+    var gallery = imgs.filter(function (im) { return im.url && im.pick && !im.avatar; });
+    if (!$("rights").checked) { say("msg3", "Please tick the box to confirm you have the rights to these images.", true); b.disabled = false; b.textContent = "Create character on Persona"; return; }
+    Studio.createCharacter({ name: sheet.name, handle: sheet.handle, bio: sheet.bio, avatar: ava && ava.file, rights: true }, user).then(function (c) {
+      // One upload per image, so each keeps its own origin (tool and prompt), shown on the pin.
+      return gallery.slice(0, left).reduce(function (chain, im) {
+        return chain.then(function () { return new Promise(function (r) { setTimeout(r, 5); }); }).then(function () { return Studio.upload(c, [im.file], $("golive").checked, true, { tool: im.tool || "", recipe: im.prompt || "" }); });
+      }, Promise.resolve()).then(function () { return c; });
     }).then(function (c) {
       say("msg3", "Done! " + c.name + " is on Persona.");
       $("msg3").innerHTML += ' <a href="profile.html?c=' + encodeURIComponent(c.slug) + '" style="text-decoration:underline;color:var(--ink)">See the profile</a> · <a href="studio.html" style="text-decoration:underline;color:var(--ink)">Open Studio</a>';

@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="creator-tools.css">
 </head>
 <body>
 <header id="nav"></header>
@@ -20,16 +21,22 @@
       <h1>Studio</h1>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn" href="generate.html">Generate with AI</a>
+      <a class="btn" href="connect.html">Connect AI</a>
+      <a class="btn ghost" href="generate.html">Generate with your AI key</a>
       <a class="btn ghost" href="tips.html">Tips</a>
+      <a class="btn ghost" id="review-link" href="review.html" hidden>Review reports</a>
       <a class="btn ghost" id="view" href="#">View public profile</a>
       <button class="btn ghost" id="out">Sign out</button>
     </div>
   </div>
 
   <div class="allowance" id="allowance"></div>
+  <section class="earnings" id="earnings" hidden aria-label="Shop earnings"></section>
 
   <div class="tabs" id="tabs"></div>
+  <div class="subtabs" id="subtabs" hidden></div>
+  <section class="ct sp" id="sp-panel" hidden></section>
+  <section class="ct sp cb" id="cb-panel" hidden></section>
 
   <form class="newchar" id="newchar" hidden autocomplete="off">
     <h2 id="newchar-title">New character</h2>
@@ -50,6 +57,14 @@
       <span id="first-sub">Optional. These go live on the homepage right away.</span>
     </label>
     <div class="newchar-thumbs" id="first-thumbs"></div>
+    <div class="origin-fields">
+      <input id="n-tool" list="ai-tools" maxlength="80" placeholder="Made with (e.g. Midjourney)" aria-label="AI tool used">
+      <input id="n-recipe" maxlength="4000" placeholder="Prompt or recipe (optional, shown with the image)" aria-label="Prompt or recipe">
+    </div>
+    <label class="rights" id="newchar-rights-box">
+      <input type="checkbox" id="newchar-rights">
+      <span>This is an AI character I made. It isn't a real person, and it doesn't copy anyone's face or likeness without their consent. I own or have the rights to every image I add. <a href="content-policy.html" target="_blank">Content Policy</a></span>
+    </label>
     <div class="newchar-row">
       <button class="btn" type="submit" id="newchar-go">Create character</button>
       <button class="btn ghost" type="button" id="newchar-cancel">Cancel</button>
@@ -57,6 +72,15 @@
     </div>
   </form>
 
+  <datalist id="ai-tools"><option value="Midjourney"><option value="ChatGPT / DALL·E"><option value="Stable Diffusion"><option value="Flux"><option value="Adobe Firefly"><option value="Google Imagen"><option value="Ideogram"><option value="Leonardo"><option value="Krea"></datalist>
+  <div class="origin-fields" id="origin-box">
+    <input id="o-tool" list="ai-tools" maxlength="80" placeholder="Made with (e.g. Midjourney)" aria-label="AI tool used">
+    <input id="o-recipe" maxlength="4000" placeholder="Prompt or recipe (optional, shown with the image)" aria-label="Prompt or recipe">
+  </div>
+  <label class="rights" id="rights-box">
+    <input type="checkbox" id="rights">
+    <span>I own or have the rights to these images, and they don't show a real person without their consent. <a href="content-policy.html" target="_blank">Content Policy</a></span>
+  </label>
   <label class="drop" id="drop">
     <input type="file" id="file" accept="image/*" multiple hidden>
     <strong>Upload images</strong>
@@ -68,7 +92,7 @@
   <p class="note" id="mode"></p>
 </main>
 <footer>
-  <span>© Persona 2026 · <a href="brand.html">Brand</a> · <a href="studio.html">Studio</a> · <a href="tips.html">Tips</a></span>
+  <span>© Persona 2026 · <a href="brand.html">Brand</a> · <a href="studio.html">Studio</a> · <a href="tips.html">Tips</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a></span>
   <span>Images © their creators.</span>
 </footer>
 <script src="vendor/supabase-js-2.119.0.js"></script>
@@ -77,15 +101,23 @@
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="app.js"></script>
+<script src="search.js"></script>
+<script src="lib/shot.js"></script>
+<script src="studio-generate.js"></script>
+<script src="studio-registry.js"></script>
+<script src="lib/blocks.js"></script>
+<script src="studio-blocks.js"></script>
 <script>
-  var current = null, user = null, mine = [];
+  var current = null, user = null, mine = [], combining = false;
   function bySlug(s) { return CHARACTERS.filter(function (c) { return c.slug === s; })[0]; }
 
-  var MAIN = ["allowance", "drop", "grid"];
+  var MAIN = ["allowance", "origin-box", "rights-box", "drop", "grid"];
+  function originOf(t, r) { return { tool: document.getElementById(t).value, recipe: document.getElementById(r).value }; }
   function showMain(on) {
     MAIN.forEach(function (id) { document.getElementById(id).hidden = !on; });
     document.querySelector(".studio-bar").hidden = !on;
     document.getElementById("view").hidden = !on;
+    if (!on && window.StudioPlus) StudioPlus.hide();
   }
 
   Promise.all([Studio.session(), Studio.ready]).then(function (r) {
@@ -93,15 +125,42 @@
     if (!s) { location.href = "login.html"; return; }
     user = s;
     document.getElementById("studio").hidden = false;
+    Studio.isAdmin().then(function (a) { document.getElementById("review-link").hidden = !a; });
     document.getElementById("who").textContent = "Signed in as " + (s.name || s.email);
     if (Studio.mode === "demo") document.getElementById("mode").textContent =
       "Demo mode: uploads and choices are saved in this browser only. Connect Supabase to save them for everyone.";
     return Studio.myCharacters().then(function (list) {
       mine = list.filter(bySlug);
+      if (StudioBlocks.hasLink()) { current = mine[0] || null; openCombine(); return; }
       if (!mine.length) { renderTabs(); openCreate(true); return; }
       current = mine[0]; renderTabs(); load();
     });
   });
+
+  // Shop earnings: clicks on "Shop the look", sales, cash owed and points, per character.
+  function money$(n) { return "$" + Number(n || 0).toFixed(2); }
+  function renderEarnings() {
+    if (!window.Products || !Products.myEarnings) return;
+    Products.myEarnings().then(function (rows) {
+      var el = document.getElementById("earnings");
+      var t = rows.reduce(function (a, r) {
+        a.c30 += +r.clicks_30d; a.sales += +r.sales; a.owed += +r.cash_owed_usd; a.pending += +r.cash_pending_usd; a.paid += +r.cash_paid_usd; a.pts += +r.points_earned; return a;
+      }, { c30: 0, sales: 0, owed: 0, pending: 0, paid: 0, pts: 0 });
+      el.hidden = false;
+      el.innerHTML = '<h2>Shop earnings</h2>' +
+        '<div class="allowance">' +
+          '<div><dt>Shop clicks (30 days)</dt><dd>' + t.c30 + '</dd></div>' +
+          '<div><dt>Sales</dt><dd>' + t.sales + '</dd></div>' +
+          '<div><dt>You\'re owed</dt><dd>' + money$(t.owed) + '</dd></div>' +
+          '<div><dt>Waiting for approval</dt><dd>' + money$(t.pending) + '</dd></div>' +
+          '<div><dt>Points from sales</dt><dd>' + t.pts + '</dd></div>' +
+        '</div>' +
+        (rows.length > 1 ? '<table class="earn-table"><tr><th>Character</th><th>Clicks (30d)</th><th>Sales</th><th>Owed</th><th>Pending</th></tr>' +
+          rows.map(function (r) { var c = bySlug(r.character_slug); return '<tr><td>' + esc(c ? c.name : (r.character_slug || "Other")) + '</td><td>' + r.clicks_30d + '</td><td>' + r.sales + '</td><td>' + money$(r.cash_owed_usd) + '</td><td>' + money$(r.cash_pending_usd) + '</td></tr>'; }).join("") + '</table>' : '') +
+        '<p class="note">When someone buys through Shop the look on your character\'s images, you get half the commission in cash plus 10 points per $1. Sales show as waiting until the store confirms them (usually 30 to 60 days).</p>';
+    });
+  }
+  Studio.ready.then(function () { if (Studio.mode !== "demo") renderEarnings(); });
 
   document.getElementById("out").onclick = function () { Studio.signOut().then(function () { location.href = "./"; }); };
 
@@ -110,12 +169,14 @@
     var creating = !document.getElementById("newchar").hidden;
     document.getElementById("tabs").innerHTML = mine.map(function (s) {
       var c = bySlug(s);
-      return '<button data-s="' + s + '" class="' + (s === current && !creating ? "on" : "") + '">' + esc(c.name) + '</button>';
-    }).join("") + '<button data-new class="tab-new' + (creating ? " on" : "") + '">+ New character</button>';
+      return '<button data-s="' + s + '" class="' + (s === current && !creating && !combining ? "on" : "") + '">' + esc(c.name) + '</button>';
+    }).join("") + '<button data-new class="tab-new' + (creating ? " on" : "") + '">+ New character</button>' +
+      '<button data-combine class="tab-combine' + (combining ? " on" : "") + '">Combine</button>';
     document.querySelectorAll("#tabs button[data-s]").forEach(function (b) {
-      b.onclick = function () { current = b.dataset.s; closeCreate(); renderTabs(); load(); };
+      b.onclick = function () { current = b.dataset.s; closeCombine(); closeCreate(); renderTabs(); load(); };
     });
-    document.querySelector("#tabs [data-new]").onclick = function () { openCreate(false); };
+    document.querySelector("#tabs [data-new]").onclick = function () { closeCombine(); openCreate(false); };
+    document.querySelector("#tabs [data-combine]").onclick = openCombine;
   }
 
   function renderAllowance(q) {
@@ -143,11 +204,17 @@
     Studio.all(c).then(function (list) {
       var liveN = list.filter(function (i) { return i.live; }).length;
       document.getElementById("count").textContent = liveN + " of " + list.length + " live";
+      if (window.StudioPlus) StudioPlus.show(c, list);
       var grid = document.getElementById("grid");
       if (!list.length) { grid.innerHTML = '<p class="empty" style="grid-column:1/-1">No images yet. Upload the first ones above.</p>'; return; }
+      var MOD = { review: "Under review", removed: "Removed by Persona" };
       grid.innerHTML = list.map(function (im, i) {
-        return '<div class="sitem' + (im.live ? "" : " off") + '"><div class="tile">' + tileImg(im, c.name) + '</div>' +
-          '<div class="sitem-row"><label class="toggle"><input type="checkbox" data-i="' + i + '"' + (im.live ? " checked" : "") + '> ' + (im.live ? "Live" : "Hidden") + '</label>' +
+        var mod = MOD[im.moderation];
+        return '<div class="sitem' + (im.live && !mod ? "" : " off") + '"><div class="tile">' + tileImg(im, c.name) +
+          (mod ? '<span class="mod-tag' + (im.moderation === "removed" ? " removed" : "") + '" title="' + (im.moderation === "removed"
+            ? "Taken down after a report. It isn't shown anywhere on Persona."
+            : "Reported by several people. Hidden from everyone until Persona reviews it.") + '">' + mod + '</span>' : '') + '</div>' +
+          '<div class="sitem-row"><label class="toggle"><input type="checkbox" data-i="' + i + '"' + (im.live ? " checked" : "") + (im.moderation === "removed" ? " disabled" : "") + '> ' + (im.live ? "Live" : "Hidden") + '</label>' +
           (im.uploaded ? '<button class="linkbtn" data-del="' + i + '">Delete</button>' : '<span class="badge">Featured</span>') + '</div></div>';
       }).join("");
       grid.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
@@ -159,14 +226,43 @@
     });
   }
 
+  function needRights(boxId, inputId) {
+    if (document.getElementById(inputId).checked) return false;
+    var box = document.getElementById(boxId); box.classList.remove("need"); void box.offsetWidth; box.classList.add("need");
+    return true;
+  }
   function handle(fileList) {
     var files = Array.prototype.slice.call(fileList);
+    if (needRights("rights-box", "rights")) { document.getElementById("mode").textContent = "Tick the box above to confirm you have the rights to these images."; return; }
+    document.getElementById("mode").textContent = "";
     Studio.quota().then(function (q) {
       var take = files.slice(0, q.left);
       if (!take.length) return;
-      return Studio.upload(bySlug(current), take);
+      return Studio.upload(bySlug(current), take, false, true, originOf("o-tool", "o-recipe"));
     }).then(load).catch(function (e) { document.getElementById("mode").textContent = "Upload failed: " + e.message; });
   }
+  // ---------- Combine (studio-blocks.js) ----------
+  function openCombine() {
+    if (!form.hidden) closeCreate();
+    combining = true; showMain(false); renderTabs();
+    StudioBlocks.open({ user: user, current: current, chars: mine.map(function (s) { return { slug: s, name: bySlug(s).name }; }) });
+  }
+  function closeCombine() {
+    if (!combining) return;
+    combining = false; StudioBlocks.close();
+  }
+  document.addEventListener("persona:character-created", function (e) {
+    var slug = e.detail.slug;
+    if (mine.indexOf(slug) < 0) mine.unshift(slug);
+    current = slug; renderTabs();
+    StudioBlocks.open({ user: user, current: current, chars: mine.map(function (s) { return { slug: s, name: bySlug(s).name }; }) });
+  });
+
+  document.addEventListener("persona:reload", function () { load(); }); // e.g. after saving generated images
+  document.addEventListener("persona:open-character", function (e) {
+    current = e.detail.slug; closeCombine(); showMain(true); renderTabs(); load();
+  });
+
   // ---------- Create a character ----------
   var form = document.getElementById("newchar"), avaFile = null, firstFiles = [], firstLeft = 0;
   function openCreate(first) {
@@ -189,7 +285,7 @@
     document.getElementById("ava-img").innerHTML = "<span>+ Photo</span>";
     document.getElementById("first-thumbs").innerHTML = "";
     document.getElementById("newchar-err").textContent = "";
-    if (mine.length) showMain(true);
+    if (mine.length && !combining) showMain(true);
   }
   function thumb(f) { return URL.createObjectURL(f); }
   document.getElementById("ava-file").onchange = function (e) {
@@ -216,12 +312,14 @@
   form.onsubmit = function (e) {
     e.preventDefault();
     var err = document.getElementById("newchar-err"), btn = document.getElementById("newchar-go");
-    err.textContent = ""; btn.disabled = true; btn.textContent = "Creating…";
+    err.textContent = "";
+    if (needRights("newchar-rights-box", "newchar-rights")) { err.textContent = "Please tick the box to confirm your character follows the Content Policy."; return; }
+    btn.disabled = true; btn.textContent = "Creating…";
     var files = firstFiles.slice();
-    Studio.createCharacter({ name: form.name.value, handle: form.handle.value, bio: form.bio.value, avatar: avaFile }, user)
+    Studio.createCharacter({ name: form.name.value, handle: form.handle.value, bio: form.bio.value, avatar: avaFile, rights: true }, user)
       .then(function (c) {
         mine.unshift(c.slug); current = c.slug;
-        return (files.length ? Studio.upload(c, files, true) : Promise.resolve()).then(function () { closeCreate(); renderTabs(); load(); });
+        return (files.length ? Studio.upload(c, files, true, true, originOf("n-tool", "n-recipe")) : Promise.resolve()).then(function () { closeCreate(); renderTabs(); load(); });
       })
       .catch(function (x) { err.textContent = (x && x.message) || "Something went wrong. Please try again."; })
       .then(function () { btn.disabled = false; btn.textContent = "Create character"; });

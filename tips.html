@@ -20,7 +20,8 @@
   <h1>Tips &amp; templates</h1>
   <p class="ct-lead">Everything we know about making a character people want to follow. Download the templates, give them to your AI tool, and use the example images as a guide.</p>
   <div class="ct-actions" id="cta">
-    <a class="btn" href="generate.html">Generate a character with AI</a>
+    <a class="btn" href="connect.html">Connect Claude or ChatGPT</a>
+    <a class="btn ghost" href="generate.html">Generate with your AI key</a>
     <a class="btn ghost" href="#templates">Get the templates</a>
   </div>
 
@@ -73,7 +74,7 @@
 </main>
 
 <footer>
-  <span>© Persona 2026 · <a href="tips.html">Tips</a> · <a href="studio.html">Studio</a></span>
+  <span>© Persona 2026 · <a href="tips.html">Tips</a> · <a href="studio.html">Studio</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a></span>
   <span>Example images © their creators, shown with credit.</span>
 </footer>
 <script src="vendor/supabase-js-2.119.0.js"></script>
@@ -88,6 +89,8 @@
     { f: "example-nova-reyes.json", t: "Filled example: Nova Reyes", d: "A finished character, including three ready-to-use image prompts." },
     { f: "image-prompt-pack.json", t: "Image prompt pack", d: "Six shot types that look great on Persona, plus settings for popular image tools." },
     { f: "starter-characters.json", t: "Starter ideas", d: "Five character directions to start from when you have a blank page." },
+    { f: "registry-template.json", t: "Character spec (registry)", d: "The versioned spec that keeps the same face: identity sentence, locked traits and reference sheet." },
+    { f: "presets.json", t: "Camera & scene presets", d: "Lenses, angles, lighting, locations and poses, plus image models and their relative cost." },
   ];
   var pre = document.getElementById("preview"), open = "";
   document.getElementById("files").innerHTML = FILES.map(function (x) {
