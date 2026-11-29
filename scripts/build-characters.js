@@ -10,6 +10,10 @@ const AUTHOR = "Persona House";
 const SITE = "https://persona-ai-characters.vercel.app";
 const PICKS = ["hair", "body", "wardrobe", "camera", "light", "location", "scene", "motion", "mood", "pose"];
 
+// Busy layered outfits confuse the free model across four panels, so a few sheets use a simpler version.
+const SHEET_OUTFIT = {
+  "zuri-mensah": "fitted orange ribbed knit top tucked into high-waisted chartreuse yellow satin wide-leg trousers, orange slingback heels, no jacket, no cardigan",
+};
 const lib = JSON.parse(fs.readFileSync(path.join(root, "templates/library.json"), "utf8"));
 const looks = {}; lib.looks.forEach((l) => { looks[l.n] = l; });
 
@@ -49,7 +53,8 @@ const characters = lines.map((line) => {
 // hair and outfit can be checked and reused. Camera, light, location and pose blocks are left out on purpose.
 function sheetPrompt(by) {
   const p = (t) => Blocks.phrase(by[t]);
-  const w = by.wardrobe.data;
+  const w = Object.assign({}, by.wardrobe.data);
+  if (SHEET_OUTFIT[by.face.name]) { w.outfit = SHEET_OUTFIT[by.face.name]; delete w.palette; }
   return [
     "Photorealistic fashion photograph, real human model, not an illustration, not anime, not a drawing, not 3D render.",
     "A photo contact sheet of one real woman shot in a photo studio against a plain light grey seamless paper backdrop. Exactly four equal photos in a 2x2 grid, all four panels filled:",
