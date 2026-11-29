@@ -52,7 +52,7 @@
   function matches(look) {
     if (S.tag !== "all" && look.tags.indexOf(S.tag) < 0) return false;
     if (!S.q) return true;
-    var hay = (look.title + " " + look.tags.join(" ") + " " + look.palette.join(" ") + " " + JSON.stringify(look.b)).toLowerCase();
+    var hay = (look.name + " " + look.title + " " + look.tags.join(" ") + " " + look.palette.join(" ") + " " + JSON.stringify(look.b)).toLowerCase();
     return S.q.split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
   }
 
@@ -199,6 +199,9 @@
 
   var tagParam = new URLSearchParams(location.search).get("tag");
   if (tagParam) S.tag = tagParam;
+  // library.html?q=ph-012 opens on one look (Campaigns links here).
+  var qParam = new URLSearchParams(location.search).get("q");
+  if (qParam) { S.q = qParam.trim().toLowerCase(); document.getElementById("lib-q").value = qParam; }
   fetch("templates/library.json").then(function (r) { return r.json(); }).then(function (d) {
     S.looks = d.looks || []; render(); renderTray();
   }).catch(function () { grid.innerHTML = '<p class="empty-pins">The library didn\'t load. Refresh to try again.</p>'; });

@@ -74,6 +74,18 @@ function run(method, body, auth) {
   assert.strictEqual(r.status, 429); assert.match(r.body.error.message, /midnight UTC/);
   assert.strictEqual(calls[calls.length - 1].body.p_ok, false); n++;
 
+  // campaign image for a product: logged as product-<id>; the free model gets no reference photo
+  cf = () => ({ status: 200, body: { success: true, result: { image: JPEG } } });
+  calls = [];
+  r = await run("POST", { product: 1098, prompt: "Pinterest-quality fashion campaign photo of a black halter dress.", references: ["https://cdn.shopify.com/x.jpg"] });
+  assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+  assert.strictEqual(calls[0].body.p_slug, "product-1098"); assert.strictEqual(r.body.used_reference, false); n++;
+  // non-admins are refused with a plain message
+  claim = () => ({ status: 403, body: { code: "42501", message: "You can only generate images for your own characters." } });
+  r = await run("POST", { product: 1098, prompt: "Pinterest-quality fashion campaign photo of a black halter dress." });
+  assert.strictEqual(r.status, 403); assert.match(r.body.error.message, /admins/); n++;
+  claim = () => ({ status: 200, body: { id: 8, user_used: 1, site_used: 1 } });
+
   // not signed in / SQL not run / key missing
   r = await run("POST", { character: "nova-reyes", prompt: "Photo of a person." }, false);
   assert.strictEqual(r.status, 401); n++;

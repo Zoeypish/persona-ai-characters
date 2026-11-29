@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaigns — Persona</title>
+<meta name="description" content="Persona admin: make Pinterest-quality campaign images for a brand's products from matching Library looks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="creator-tools.css">
+</head>
+<body>
+<header id="nav"></header>
+
+<main class="lib cmp" id="cmp">
+  <div class="lib-head">
+    <div class="eyebrow">Persona admin</div>
+    <h1>Campaigns</h1>
+    <p>Pick a product. The engine reads it, finds the Library looks that fit the item and the brand, builds the shot from their blocks with the product as the outfit, and makes the images. Faces are always invented.</p>
+    <details class="lib-rights">
+      <summary>How it works, and what the free model can't do yet</summary>
+      <p><b>1. Read.</b> Title, type, tags and description tell it what the piece is (dress, jacket, bag…), its colours, fabric and details, and who wears it.<br>
+      <b>2. Match.</b> Every Library look gets a score: the brand's look and feel, the same kind of garment, palette, season and setting. Each reason is shown.<br>
+      <b>3. Build.</b> Location, light, props and mood come from the best look; camera and pose from a look built around the same kind of piece; a breeze for flowing fabric; an invented face that stays the same for every shot of that product.<br>
+      <b>4. Make.</b> Product + blocks + the brand's art direction become one prompt for the image model.</p>
+      <p>The free model (FLUX schnell) only reads words, so it draws the piece from its description: colour and cut can differ from the real item, and images are square. A paid model that takes the product photo as a reference (GPT Image is wired in already) keeps the real garment. Switch it on with <code>IMAGE_PROVIDER</code> in Vercel when you're ready.</p>
+    </details>
+  </div>
+  <p class="cmp-status" id="cmp-status">Loading…</p>
+
+  <div class="cmp-tools" id="cmp-tools" hidden>
+    <label class="ct-field"><span>Brand</span><select id="cmp-brand"></select></label>
+    <input id="cmp-q" type="search" placeholder="Search this brand: dress, linen, black…" autocomplete="off" aria-label="Search products">
+    <div class="chips" id="cmp-cats"></div>
+  </div>
+
+  <div class="cmp-wrap" id="cmp-wrap" hidden>
+    <section class="cmp-list">
+      <p class="lib-count" id="cmp-count"></p>
+      <div class="cmp-grid" id="cmp-grid"></div>
+      <div class="lib-more"><button class="chip" id="cmp-more" hidden>Show more</button></div>
+      <div class="cmp-batch" id="cmp-batch"></div>
+    </section>
+    <section class="cmp-detail" id="cmp-detail"><p class="muted">Pick a product to see what the engine chooses.</p></section>
+  </div>
+</main>
+
+<footer>
+  <span>© Persona 2026 · <a href="lookbook.html">Lookbook</a> · <a href="library.html">Library</a> · <a href="studio.html">Studio</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a></span>
+  <span>Campaign images are AI-generated with invented people.</span>
+</footer>
+
+<script src="vendor/supabase-js-2.119.0.js"></script>
+<script src="config.js"></script>
+<script src="api/config"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="search.js"></script>
+<script src="lib/marketing.js"></script>
+<script src="campaigns.js"></script>
+</body>
+</html>
