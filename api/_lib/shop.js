@@ -260,4 +260,4 @@ function cronAllowed(req) {
 }
 
 module.exports = { db, env, buildAffiliateUrl, refreshSource, refreshRates, cronAllowed, sleep,
-  _test: { robotsAllows, shopifyRow, feedRow, parseCsv, parseXmlItems, guessColour, money, withParams } };
+  _test: { robotsAllows, fetchShopify, shopifyRow, feedRow, parseCsv, parseXmlItems, guessColour, money, withParams } };

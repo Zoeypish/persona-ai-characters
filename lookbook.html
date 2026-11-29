@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookbook — Persona</title>
+<meta name="description" content="Campaign images for real pieces from the brands on Persona. Every model is invented; tap Shop to buy the piece.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav"></header>
+
+<main class="lib lb">
+  <div class="lib-head">
+    <h1>Lookbook</h1>
+    <p>Real pieces from the brands on Persona, styled into campaign images. The models are invented. Tap Shop to get the piece.</p>
+  </div>
+  <div class="chips lb-chips" id="lb-brands"></div>
+  <div class="lb-grid" id="lb-grid"></div>
+  <div class="lib-more"><button class="chip" id="lb-more" hidden>Show more</button></div>
+</main>
+
+<footer>
+  <span>© Persona 2026 · <a href="library.html">Library</a> · <a href="studio.html">Studio</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a> · <a href="takedown.html">Takedown request</a></span>
+  <span>Campaign images are AI-generated. Products © their brands.</span>
+</footer>
+
+<script src="vendor/supabase-js-2.119.0.js"></script>
+<script src="config.js"></script>
+<script src="api/config"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="search.js"></script>
+<script src="lookbook.js"></script>
+</body>
+</html>
