@@ -18,7 +18,7 @@
   <a class="back" href="studio.html">← Studio</a>
   <div class="eyebrow">Creator Studio</div>
   <h1>Connect AI</h1>
-  <p class="ct-lead">Plug Persona into Claude, ChatGPT or any AI app that supports connectors. Your assistant can then design characters with you and publish them, images and all, straight to your Studio.</p>
+  <p class="ct-lead">Build characters with your own ChatGPT. Make a personal key, add it to a Custom GPT, and your GPT can create characters and save the images it makes straight to Persona.</p>
 
   <section class="ct-sec">
     <h2>1. Your API key</h2>
@@ -29,63 +29,48 @@
         <input type="text" id="label" maxlength="60" placeholder="Name this key, e.g. My ChatGPT" aria-label="Key name">
         <button class="btn" type="submit" id="make">Create key</button>
       </form>
+      <label class="rights" id="key-rights-box" style="margin-top:12px">
+        <input type="checkbox" id="key-rights">
+        <span>Everything my AI tool adds to Persona with this key will be images I own or have the rights to, of characters that don't copy a real person without their consent. <a href="content-policy.html" target="_blank">Content Policy</a></span>
+      </label>
       <div id="shown"></div>
       <p class="ct-msg" id="msg" role="status"></p>
     </div>
   </section>
 
   <section class="ct-sec">
-    <h2>2. Your connector address</h2>
-    <p class="sub">This is the address you give your AI app. It includes your key, so keep it private like a password.</p>
-    <div class="ct-copy"><code class="ct-code" id="mcp-url"></code><button class="btn ghost" data-copy-el="mcp-url">Copy</button></div>
-    <p class="ct-msg">Create a key above and the address fills in with it.</p>
+    <h2>2. Make your Custom GPT</h2>
+    <p class="sub">About five minutes, once. Needs a ChatGPT plan that can create GPTs (Plus, Team or Enterprise).</p>
+    <ol class="ct-steps">
+      <li><div><h3>Open the GPT builder</h3><p>In ChatGPT, go to <b>Explore GPTs → Create</b>, then open the <b>Configure</b> tab. Or go straight to <a href="https://chatgpt.com/gpts/editor" target="_blank" rel="noopener"><b>chatgpt.com/gpts/editor</b></a>.</p></div></li>
+      <li><div><h3>Name and instructions</h3><p>Name it <b>Persona Character Builder</b>. Copy these instructions into the <b>Instructions</b> box:</p>
+        <pre id="instr">Loading…</pre>
+        <p><button class="btn ghost" data-copy-el="instr">Copy instructions</button></p>
+        <p>Under <b>Capabilities</b>, keep <b>Image Generation</b> switched on.</p></div></li>
+      <li><div><h3>Add the Persona action</h3><p>At the bottom, choose <b>Create new action → Import from URL</b> and paste:</p>
+        <div class="ct-copy"><code class="ct-code" id="schema-url"></code><button class="btn ghost" data-copy-el="schema-url">Copy</button></div></div></li>
+      <li><div><h3>Add your key</h3><p>In the action, set <b>Authentication → API Key → Auth type: Bearer</b>, and paste the key from step 1.</p></div></li>
+      <li><div><h3>Try it</h3><p>Save the GPT (<b>Only me</b> is fine), then say <b>"Make me a new character"</b>. When ChatGPT asks to talk to persona-ai-characters.vercel.app, choose <b>Allow</b>.</p>
+        <p>New images arrive in your Studio hidden, so you always choose what goes live.</p></div></li>
+    </ol>
   </section>
 
   <section class="ct-sec">
-    <h2>3. Add it to your AI app</h2>
-    <p class="sub">Persona speaks MCP, the open standard AI apps use for connectors. Pick your app:</p>
-    <div class="ct-tabs" id="apps">
-      <button data-app="claude" class="on">Claude</button><button data-app="chatgpt">ChatGPT</button><button data-app="desktop">Claude Desktop, Cursor &amp; others</button>
-    </div>
-    <ol class="ct-steps" data-pane="claude">
-      <li><div><h3>Open connectors</h3><p>On claude.ai or the Claude app, go to <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.</p></div></li>
-      <li><div><h3>Paste the address</h3><p>Name it <b>Persona</b>, paste your connector address from step 2, and press <b>Add</b>.</p></div></li>
-      <li><div><h3>Try it</h3><p>In a new chat, open the <b>+</b> menu, make sure <b>Persona</b> is switched on, and say <b>"Design a new Persona character with me"</b>.</p></div></li>
-    </ol>
-    <ol class="ct-steps" data-pane="chatgpt" hidden>
-      <li><div><h3>Switch on developer mode</h3><p>In ChatGPT, go to <b>Settings → Apps &amp; Connectors → Advanced settings</b> and turn on <b>Developer mode</b>. Needs a Plus, Pro, Business or Enterprise plan.</p></div></li>
-      <li><div><h3>Create the connector</h3><p>Back in <b>Apps &amp; Connectors</b>, choose <b>Create</b>. Name it <b>Persona</b>, paste your connector address, set <b>Authentication</b> to <b>No authentication</b> (the key is already in the address), tick that you trust it, and press <b>Create</b>.</p></div></li>
-      <li><div><h3>Try it</h3><p>In a new chat, choose <b>Developer mode</b> from the <b>+</b> menu, switch on Persona, and ask it to design a character. ChatGPT can make the images too, and Persona saves them.</p></div></li>
-    </ol>
-    <div data-pane="desktop" hidden>
-      <ol class="ct-steps">
-        <li><div><h3>Add Persona to your app's MCP settings</h3><p>Claude Desktop (<b>Settings → Developer → Edit config</b>), Cursor (<b>Settings → MCP</b>), Windsurf, VS Code and others accept this:</p>
-          <pre id="cfg"></pre><p><button class="btn ghost" data-copy-el="cfg">Copy settings</button></p></div></li>
-        <li><div><h3>Restart the app</h3><p>Persona's tools appear in the tools menu. Ask it to design a character.</p></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="ct-sec">
-    <h2>What your AI can do</h2>
-    <ul class="ct-rules">
-      <li><b>Read the templates</b><span>Character template, a filled example and the image prompt pack.</span></li>
-      <li><b>Create characters</b><span>Name, handle, bio, profile photo and first images.</span></li>
-      <li><b>Add images</b><span>From any image link. Each uses one of your uploads.</span></li>
-      <li><b>Publish or hide</b><span>New images stay hidden unless you say "make it live".</span></li>
-    </ul>
+    <h2>Other tools</h2>
+    <p class="sub">The same key works anywhere that can call a web address: Zapier, Make, n8n, Shortcuts or your own code. Full reference: <a href="openapi.json" style="text-decoration:underline">openapi.json</a>.</p>
+    <pre id="curl"></pre>
   </section>
 
   <section class="ct-sec">
     <h2>Tips &amp; templates</h2>
-    <p class="sub">Your assistant reads these through the connector. You can also use them yourself.</p>
+    <p class="sub">Your GPT reads these automatically. You can also use them yourself.</p>
     <a class="btn ghost" href="tips.html">Open tips &amp; templates</a>
   </section>
 </main>
 
 <footer>
-  <span>© Persona 2026 · <a href="tips.html">Tips</a> · <a href="studio.html">Studio</a></span>
-  <span>Keys are stored only as a fingerprint. Persona never sees your AI account.</span>
+  <span>© Persona 2026 · <a href="tips.html">Tips</a> · <a href="studio.html">Studio</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a></span>
+  <span>Keys are stored only as a fingerprint. Persona never sees your ChatGPT account.</span>
 </footer>
 <script src="vendor/supabase-js-2.119.0.js"></script>
 <script src="config.js"></script>
@@ -137,12 +122,16 @@
 
   document.getElementById("newkey").onsubmit = function (e) {
     e.preventDefault();
+    if (!document.getElementById("key-rights").checked) {
+      var box = document.getElementById("key-rights-box"); box.classList.remove("need"); void box.offsetWidth; box.classList.add("need");
+      say("Tick the box to agree to the upload rules first."); return;
+    }
     var b = document.getElementById("make"); b.disabled = true; say("");
     api.create(document.getElementById("label").value.trim()).then(function (k) {
       document.getElementById("label").value = "";
       document.getElementById("shown").innerHTML = '<div class="ct-new-key"><b>Your new key</b><p class="muted" style="margin:4px 0 10px">Copy it now. For your safety it won’t be shown again.</p>' +
         '<div class="ct-copy"><code class="ct-code" id="newk">' + esc(k) + '</code><button class="btn" data-copy-el="newk">Copy key</button></div></div>';
-      fillMcp(k);
+      fillCurl(k);
       return renderKeys();
     }).catch(function (e) { say(notOn(e) ? NOT_ON : e.message, true); }).then(function () { b.disabled = false; });
   };
@@ -158,21 +147,21 @@
     }, function () {});
   });
 
-  function fillMcp(k) {
-    var base = ORIGIN.replace(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, "https://persona-ai-characters.vercel.app") + "/api/mcp";
-    document.getElementById("mcp-url").textContent = base + "?key=" + (k || "psn_your_key");
-    document.getElementById("cfg").textContent = JSON.stringify({ mcpServers: { persona: { command: "npx", args: ["-y", "mcp-remote", base, "--header", "Authorization: Bearer " + (k || "psn_your_key")] } } }, null, 2);
+  function fillCurl(k) {
+    k = k || "psn_your_key";
+    document.getElementById("curl").textContent =
+      "# Create a character\ncurl -X POST " + ORIGIN + "/api/v1/characters \\\n  -H \"Authorization: Bearer " + k + "\" \\\n  -H \"Content-Type: application/json\" \\\n" +
+      "  -d '{\"name\": \"Luna Sol\", \"bio\": \"A florist and part-time poet from Lisbon.\"}'\n\n" +
+      "# Add an image to it (hidden until you publish it)\ncurl -X POST " + ORIGIN + "/api/v1/images \\\n  -H \"Authorization: Bearer " + k + "\" \\\n  -H \"Content-Type: application/json\" \\\n" +
+      "  -d '{\"character\": \"luna-sol\", \"image_url\": \"https://example.com/luna.jpg\"}'";
   }
-  document.getElementById("apps").onclick = function (e) {
-    var b = e.target.closest("[data-app]"); if (!b) return;
-    document.querySelectorAll("#apps button").forEach(function (x) { x.classList.toggle("on", x === b); });
-    document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.dataset.pane !== b.dataset.app; });
-  };
 
   Promise.all([Studio.session(), Studio.ready]).then(function (r) {
     if (!r[0]) { location.href = "login.html"; return; }
     document.getElementById("page").hidden = false;
-    fillMcp();
+    document.getElementById("schema-url").textContent = ORIGIN.replace(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, "https://persona-ai-characters.vercel.app") + "/openapi.json";
+    fetch("templates/custom-gpt-instructions.txt").then(function (r) { return r.text(); }).then(function (t) { document.getElementById("instr").textContent = t; });
+    fillCurl();
     if (DEMO) say("Demo mode: keys made here are pretend and only work once Supabase is connected.");
     renderKeys();
   });

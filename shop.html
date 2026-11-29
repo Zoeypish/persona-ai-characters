@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — Persona</title>
+<meta name="description" content="Dresses, outfits, tops and jackets from independent brands, picked for how they look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav"></header>
+
+<main class="feed shop-feed">
+  <div class="chips" id="shop-chips"></div>
+  <div class="sfeed" id="sfeed"></div>
+  <div class="sfeed-more" id="sfeed-more" aria-hidden="true"></div>
+  <p class="sfeed-note" id="sfeed-note" hidden></p>
+</main>
+
+<footer>
+  <span>© Persona 2026 · <a href="brand.html">Brand</a> · <a href="studio.html">Studio</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a></span>
+  <span>Product photos © their brands. Links may earn us a commission.</span>
+</footer>
+
+<script src="vendor/supabase-js-2.119.0.js"></script>
+<script src="config.js"></script>
+<script src="api/config"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="search.js"></script>
+<script src="lib/fashion-rules.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>
