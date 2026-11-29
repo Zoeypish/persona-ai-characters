@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons by era — Persona</title>
+<meta name="description" content="The defining beauty looks of the last 50 years, from 70s disco glamour to 2020s glass skin, each as detailed JSON blocks with an invented face.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav"></header>
+
+<main class="lib">
+  <nav class="lib-tabs" aria-label="Library collections">
+    <a href="library.html">Popular looks</a>
+    <a href="icons.html" class="on" aria-current="page">Icons by era</a>
+  </nav>
+  <div class="lib-head">
+    <h1>Icons by era</h1>
+    <p>Fifty years of iconic beauty, one look per era. See the women who made each look famous, then copy the look as JSON. Every face is invented, so you get the vibe, not anyone's likeness.</p>
+    <details class="lib-rights">
+      <summary>Photos and faces</summary>
+      <p>The photos are freely licensed pictures from Wikimedia Commons, loaded from Wikimedia and credited under each look. Tap a photo to see its author and licence. They are there as reference for the era's style. The JSON describes hair, makeup, wardrobe, camera, light and set. The face block in every look is original: it was written to differ from the women shown, and Persona doesn't allow faces made to look like a real person.</p>
+    </details>
+  </div>
+  <div class="lib-tools">
+    <input id="ic-q" type="search" placeholder="Search looks: disco, bob, red lip, glass skin…" autocomplete="off" aria-label="Search icon looks">
+    <div class="chips" id="ic-chips"></div>
+  </div>
+  <p class="lib-count" id="ic-count"></p>
+  <div class="ic-grid" id="ic-grid"></div>
+</main>
+
+<footer>
+  <span>© Persona 2026 · <a href="library.html">Library</a> · <a href="studio.html">Studio</a> · <a href="content-policy.html">Content Policy</a> · <a href="terms.html">Terms</a></span>
+  <span>Photos from Wikimedia Commons, credited on each look.</span>
+</footer>
+
+<script src="vendor/supabase-js-2.119.0.js"></script>
+<script src="config.js"></script>
+<script src="api/config"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="search.js"></script>
+<script src="icons.js"></script>
+</body>
+</html>
