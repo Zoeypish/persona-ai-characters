@@ -52,9 +52,9 @@ function sheetPrompt(by) {
   const w = by.wardrobe.data;
   return [
     "Photorealistic fashion photograph, real human model, not an illustration, not anime, not a drawing, not 3D render.",
-    "A photo contact sheet of one real woman shot in a photo studio against a plain light grey seamless paper backdrop, four photos in a 2x2 grid:",
-    "full-body front view, full-body side profile, full-body back view, and a head-and-shoulders close-up portrait.",
-    "Same woman, same face, hair and outfit in all four photos. Shot on a Canon EOS R5, 85mm lens, natural skin texture with visible pores, soft studio strobe light, editorial lookbook, no text.",
+    "A photo contact sheet of one real woman shot in a photo studio against a plain light grey seamless paper backdrop. Exactly four equal photos in a 2x2 grid, all four panels filled:",
+    "top left full-body front view, top right full-body side profile, bottom left full-body back view, bottom right head-and-shoulders close-up portrait.",
+    "The exact same woman wearing the exact same complete outfit in all four photos, nothing added or removed. Shot on a Canon EOS R5, 85mm lens, natural skin texture with visible pores, soft studio strobe light, editorial lookbook, no text.",
     "Her face: " + p("face") + ".",
     "Hair: " + p("hair") + ".",
     "Body: " + p("body") + ".",
