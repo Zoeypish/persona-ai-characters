@@ -39,6 +39,13 @@ var MARK = '<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx=
     me.className = "avatar"; me.href = "studio.html"; me.title = name; me.setAttribute("aria-label", "Your studio (" + name + ")");
     me.innerHTML = u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer">' : esc(initials || "?");
   }).catch(function () {});
+  // Admins get a link to Campaigns (campaign images for brand products).
+  if (window.Studio && Studio.client) Studio.session().then(function (u) { return u ? Studio.isAdmin() : false; }).then(function (admin) {
+    var lib = el.querySelector(".nav-lib");
+    if (!admin || !lib || el.querySelector(".nav-cmp")) return;
+    lib.insertAdjacentHTML("beforebegin", '<a class="nav-saved nav-lib nav-cmp" href="campaigns.html" aria-label="Campaigns">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg><span>Campaigns</span></a>');
+  }).catch(function () {});
   // Typing in the search box and its suggestions are handled in search.js.
 })();
 
