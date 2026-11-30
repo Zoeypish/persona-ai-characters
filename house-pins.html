@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage pins — Persona</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hp { max-width: 1200px; margin: 0 auto; padding: 32px 16px 80px; }
+  .hp h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 44px; margin: 0 0 8px; }
+  .hp .lead { color: var(--muted); margin: 0 0 16px; max-width: 680px; }
+  .hp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+  .hp-card { border: 1px solid var(--line, #e5e5e5); border-radius: 14px; padding: 12px; }
+  .hp-card h3 { margin: 0 0 2px; font-size: 16px; font-weight: 500; }
+  .hp-card h3 a { color: inherit; }
+  .hp-card .st { color: var(--muted); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+  .hp-card .st.err { color: #b3261e; }
+  .hp-card .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .hp-card .pics > * { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #f4f4f4; display: block; }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main class="hp">
+  <div class="eyebrow">Persona House</div>
+  <h1>Homepage pins</h1>
+  <p class="lead">Makes two images for each of the 20 Persona House characters with the free image model (a full outfit shot and a portrait) and publishes them straight to the homepage, with the AI label and origin record. Characters that already have two published images are skipped, so you can press the button again to fill any gaps. It takes about 10 seconds per image, so keep this tab open.</p>
+  <p id="who" class="lead"></p>
+  <button class="btn" id="go" disabled>Make the homepage pins</button>
+  <p id="msg" class="lead" style="margin-top:12px"></p>
+  <div class="hp-grid" id="grid"></div>
+</main>
+<script src="vendor/supabase-js-2.119.0.js"></script>
+<script src="config.js"></script>
+<script src="api/config"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var WANT = 2;
+  // house-pins.html?only=slug,slug makes new images just for those characters, even if they already have two.
+  var only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(Boolean);
+  var $ = function (id) { return document.getElementById(id); };
+  var list = [], have = {}, made = 0, failed = 0;
+
+  function card(h) {
+    var d = document.createElement("div"); d.className = "hp-card"; d.id = "c-" + h.slug;
+    d.innerHTML = "<h3><a></a></h3><div class='st'>Checking…</div><div class='pics'></div>";
+    var a = d.querySelector("a"); a.textContent = h.name; a.href = "profile.html?c=" + encodeURIComponent(h.slug);
+    $("grid").appendChild(d); return d;
+  }
+  function setSt(slug, t, bad) { var s = $("c-" + slug).querySelector(".st"); s.textContent = t; s.className = "st" + (bad ? " err" : ""); }
+  function addPic(slug, src) { var i = document.createElement("img"); i.src = src; i.alt = ""; $("c-" + slug).querySelector(".pics").appendChild(i); }
+  function b64ToFile(b64, mime, name) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new File([u8], name, { type: mime || "image/jpeg" });
+  }
+
+  function makeOne(h, shot, token) {
+    var c = charBySlug(h.slug);
+    setSt(h.slug, "Making the " + shot.kind + " image… (about 10 seconds)");
+    return fetch("api/generate", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ character: h.slug, prompt: shot.prompt }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error((d.error && d.error.message) || "Error " + r.status); return d; }); })
+      .then(function (d) {
+        var file = b64ToFile(d.image, d.mime, h.slug + "-" + shot.kind + ".jpg");
+        addPic(h.slug, URL.createObjectURL(file));
+        setSt(h.slug, "Publishing…");
+        var origin = { tool: d.model || "FLUX.1 schnell", recipe: (shot.prompt + (d.seed != null ? "\n\nSeed: " + d.seed : "")).slice(0, 4000) };
+        return Studio.upload(c, [file], true, true, origin);
+      })
+      .then(function () { have[h.slug] = (have[h.slug] || 0) + 1; made++; setSt(h.slug, "Published " + have[h.slug] + " ✓"); });
+  }
+
+  function run(token) {
+    $("go").disabled = true; $("msg").textContent = ""; made = 0; failed = 0;
+    var stop = false, chain = Promise.resolve();
+    list.forEach(function (h) {
+      var todo = only.length ? h.shots.slice(0, WANT) : h.shots.slice(Math.min(have[h.slug] || 0, WANT), WANT);
+      todo.forEach(function (shot) {
+        chain = chain.then(function () {
+          if (stop) return;
+          return makeOne(h, shot, token).catch(function (e) {
+            failed++; setSt(h.slug, e.message, true);
+            // Daily free limit or a setup problem: no point trying the rest today.
+            if (/used up|made your|sign in|isn't connected|not configured|allowance/i.test(e.message)) { stop = true; $("msg").textContent = e.message; }
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      var tail = failed ? " " + failed + " didn't work. Press the button again to retry them." : " Done. Open the homepage to see them.";
+      $("msg").textContent = ($("msg").textContent ? $("msg").textContent + " " : "") + made + " published." + tail;
+      $("go").disabled = false;
+    });
+  }
+
+  Promise.all([
+    fetch("templates/characters/house-pins.json").then(function (r) { return r.json(); }),
+    Studio.client ? Studio.client.auth.getSession().then(function (r) { return r.data.session; }) : Promise.resolve(null),
+    loadAllLive(),
+  ]).then(function (res) {
+    var all = res[2], s = res[1];
+    list = res[0].characters.filter(function (h) { return !only.length || only.indexOf(h.slug) >= 0; });
+    list.forEach(card);
+    var missing = list.filter(function (h) { return !charBySlug(h.slug); });
+    list.forEach(function (h) {
+      have[h.slug] = (all[h.slug] || []).filter(function (p) { return p.uploaded; }).length;
+      (all[h.slug] || []).forEach(function (p) { addPic(h.slug, p.src); });
+      setSt(h.slug, !charBySlug(h.slug) ? "Not set up yet" : have[h.slug] >= WANT ? "Has " + have[h.slug] + " published ✓" : have[h.slug] + " of " + WANT + " published");
+    });
+    if (!Studio.client) { $("who").textContent = "This page works on the live site only."; return; }
+    if (!s) { $("who").innerHTML = "Please <a href='login.html'>sign in</a> first, then come back to this page."; return; }
+    if (missing.length) { $("who").textContent = "Run supabase/house-on-homepage.sql in Supabase first, then reload this page (" + missing.length + " characters aren't set up yet)."; return; }
+    $("who").textContent = "Signed in as " + (s.user.email || "you") + ".";
+    $("go").disabled = false;
+    $("go").onclick = function () {
+      // Fresh token in case the tab has been open a while.
+      Studio.client.auth.getSession().then(function (r) { run((r.data.session || s).access_token); });
+    };
+  }).catch(function (e) { $("msg").textContent = "Couldn't load: " + e.message; });
+})();
+</script>
+</body>
+</html>

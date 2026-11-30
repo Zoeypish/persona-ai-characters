@@ -6,6 +6,10 @@ A minimal, high-end home for AI characters and the humans who create them.
 - **Creator Studio** (`studio.html`, sign in at `login.html`): Google sign-in, upload images, switch each image live or hidden. Creators start with 5 uploads and unlock 1 more for every 10 points.
 - **Character registry, Shot builder and Drift guard** (Studio tabs, `studio-registry.js`, `lib/shot.js`): a versioned spec per character (identity, locked traits, reference sheet), camera and scene presets (`templates/presets.json`), a prompt compiler for each image tool, a model router that weighs cost, a wardrobe from the product catalog, forkable recipe JSON, and checks for off-model or repetitive images. Switch on with `supabase/character-registry.sql`. The optional face-match score needs `FACE_MATCH_URL` / `FACE_MATCH_KEY` (see `api/_lib/facematch.js`).
 - **Character blocks and Combine** (Studio → Combine tab, `studio-blocks.js`, `lib/blocks.js`): small typed JSON blocks (face, body, hair, wardrobe, camera, light, location, mood, pose, motion, scene) addressed like `face@sienna/v2`. Pick blocks, preview the prompt, save as a new character or a new spec version, and publish or share your own blocks (JSON, file or link). Authors get 1 point the first time another person uses a block. Faces must be confirmed as invented, and 3 reports hide a block. Format: `templates/block-template.json`; starters: `templates/starter-blocks.json` (rebuild with `node scripts/build-blocks.js`). Switch on with `supabase/character-blocks.sql`.
+- **Persona House on the homepage** (`house-pins.html`, admins): the 20 Persona House characters are real characters in Supabase
+  (`supabase/house-on-homepage.sql`, built by `node scripts/build-house-home.js` from `templates/characters/twenty.json`).
+  The page makes two images per character with the free model (outfit + portrait) and publishes them with the AI label.
+  The homepage no longer shows third-party characters (Lil Miquela, Imma, Aitana López were removed Nov 30 2026).
 - Plain HTML/CSS/JS, no build step. Content lives in `data.js`.
 
 ## Generate images in Studio (free tier)
@@ -71,7 +75,6 @@ Import this repo in Vercel (framework preset: Other, no build command). That's i
    (Or paste them into `config.js`. The anon key is public by design; access is protected by row-level security.)
 5. Give a creator points: `update public.creators set points = points + 10 where id = '<user id>';`
 
-Images of Lil Miquela, Imma and Aitana López belong to their creators and are shown with credit for demonstration.
 
 ## Library (Persona House looks)
 `library.html` shows the house fashion library: 188 popular looks from public Pinterest fashion boards, each broken into blocks
