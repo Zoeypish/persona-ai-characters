@@ -36,32 +36,32 @@
     </ul>
   </section>
 
-  <section class="ct-sec">
+  <section class="ct-sec" id="examples">
     <h2>Example images</h2>
-    <p class="sub">What works on Persona, from characters already on the site.</p>
+    <p class="sub">What works on Persona, shown with Persona House characters (invented faces, made on Persona).</p>
     <div class="ct-examples">
-      <figure><div class="ph"><img src="images/imma-2.jpg" alt="Imma in an olive utility dress against a yellow wall" loading="lazy"></div>
-        <figcaption><b>Outfit hero</b><span>Full look, plain bold background. Every piece is easy to shop.</span><small>Imma · © Aww Inc.</small></figcaption></figure>
-      <figure><div class="ph"><img src="images/lil-miquela-4.jpg" alt="Lil Miquela in overalls among red flowers" loading="lazy"></div>
-        <figcaption><b>Signature detail</b><span>Space buns, fringe and tinted glasses. You know who it is from across the room.</span><small>Lil Miquela · © Brud</small></figcaption></figure>
-      <figure><div class="ph"><img src="images/imma-3.jpg" alt="Imma sitting on cardboard boxes with a small dog" loading="lazy"></div>
-        <figcaption><b>Tell a story</b><span>Props and a moment make the image feel real, and the outfit is still fully visible.</span><small>Imma · © Aww Inc.</small></figcaption></figure>
-      <figure><div class="ph"><img src="images/lil-miquela-3.jpg" alt="Lil Miquela on a beach reading a magazine" loading="lazy"></div>
-        <figcaption><b>Lifestyle scene</b><span>Golden light and a real place. Feels like a day in the character's life.</span><small>Lil Miquela · © Brud</small></figcaption></figure>
-      <figure><div class="ph"><img src="images/aitana-lopez-4.jpg" alt="Aitana López in a blazer and white shirt" loading="lazy"></div>
-        <figcaption><b>Portrait</b><span>Teaches followers the face. Mix one or two in with the outfit shots.</span><small>Aitana López · © The Clueless</small></figcaption></figure>
-      <figure><div class="ph"><img src="images/imma-5.jpg" alt="Imma holding a glowing glass sphere in the dark" loading="lazy"></div>
-        <figcaption><b>Mood shot</b><span>Use sparingly. Beautiful, but there is nothing to shop.</span><small>Imma · © Aww Inc.</small></figcaption></figure>
+      <figure hidden><div class="ph"><img alt="" loading="lazy"></div>
+        <figcaption><b>Outfit hero</b><span>Full look, simple background. Every piece is easy to shop.</span><small></small></figcaption></figure>
+      <figure hidden><div class="ph"><img alt="" loading="lazy"></div>
+        <figcaption><b>Signature detail</b><span>One thing that never changes, like a nose ring or a scar. You know who it is from across the room.</span><small></small></figcaption></figure>
+      <figure hidden><div class="ph"><img alt="" loading="lazy"></div>
+        <figcaption><b>Tell a story</b><span>Props and a moment make the image feel real, and the outfit is still fully visible.</span><small></small></figcaption></figure>
+      <figure hidden><div class="ph"><img alt="" loading="lazy"></div>
+        <figcaption><b>Lifestyle scene</b><span>Good light and a real place. Feels like a day in the character's life.</span><small></small></figcaption></figure>
+      <figure hidden><div class="ph"><img alt="" loading="lazy"></div>
+        <figcaption><b>Portrait</b><span>Teaches followers the face. Mix one or two in with the outfit shots.</span><small></small></figcaption></figure>
+      <figure hidden><div class="ph"><img alt="" loading="lazy"></div>
+        <figcaption><b>Street style</b><span>Walking, mid-step, in the city. Natural movement shows how the clothes fall.</span><small></small></figcaption></figure>
     </div>
   </section>
 
-  <section class="ct-sec">
+  <section class="ct-sec" id="sheets">
     <h2>Same face, every time</h2>
-    <p class="sub">Aitana's pink hair, brows and face shape never change, even when the outfit and setting do. That is what the identity sentence gives you.</p>
+    <p class="sub">Start with a character sheet: the same face and outfit from the front, side and back, plus a close-up. Then paste the same identity sentence into every image prompt, word for word.</p>
     <div class="ct-strip">
-      <div class="ph"><img src="images/aitana-lopez-1.jpg" alt="Aitana López in a white tank top" loading="lazy"></div>
-      <div class="ph"><img src="images/aitana-lopez-5.jpg" alt="Aitana López in a pink jacket" loading="lazy"></div>
-      <div class="ph"><img src="images/aitana-lopez-6.jpg" alt="Aitana López outdoors by palm leaves" loading="lazy"></div>
+      <div class="ph"><img data-sheet="rafaela-cruz.jpg" alt="Character sheet of Rafaela Cruz, a Persona House character" loading="lazy"></div>
+      <div class="ph"><img data-sheet="aurelie-voss.jpg" alt="Character sheet of Aurelie Voss, a Persona House character" loading="lazy"></div>
+      <div class="ph"><img data-sheet="tallulah-reyes.jpg" alt="Character sheet of Tallulah Reyes, a Persona House character" loading="lazy"></div>
     </div>
   </section>
 
@@ -84,6 +84,27 @@
 <script src="store.js"></script>
 <script src="app.js"></script>
 <script>
+  // Example images: live pins from Persona House characters. Sheets: saved in storage by sheets.html.
+  (function () {
+    var hide = function (img) { img.closest(".ph").parentNode.removeChild(img.closest(".ph")); };
+    document.querySelectorAll("img[data-sheet]").forEach(function (img) {
+      img.onerror = function () { hide(img); if (!document.querySelector("#sheets .ph")) document.getElementById("sheets").querySelector(".ct-strip").hidden = true; };
+      if (!Studio.client) return hide(img);
+      img.src = Studio.client.storage.from("character-images").getPublicUrl("house-sheets/batch1/" + img.dataset.sheet).data.publicUrl;
+    });
+    loadAllLive().then(function (all) {
+      var house = CHARACTERS.filter(function (c) { return c.creator === "Persona House"; }), pins = [];
+      // One pin per character first, so the examples show different people.
+      for (var round = 0; round < 3 && pins.length < 6; round++) house.forEach(function (c) { var p = (all[c.slug] || [])[round]; if (p && pins.length < 6) pins.push(p); });
+      var figs = document.querySelectorAll("#examples figure");
+      pins.forEach(function (p, i) {
+        var f = figs[i], img = f.querySelector("img");
+        var name = (charBySlug(p.slug) || {}).name || "";
+        img.src = p.src; img.alt = name + ", a Persona House character"; f.querySelector("small").textContent = name + " · Persona House"; f.hidden = false;
+      });
+      if (!pins.length) document.getElementById("examples").hidden = true;
+    }, function () { document.getElementById("examples").hidden = true; });
+  })();
   var FILES = [
     { f: "character-template.json", t: "Character template", d: "The blank form. Every field your character needs, with hints." },
     { f: "example-nova-reyes.json", t: "Filled example: Nova Reyes", d: "A finished character, including three ready-to-use image prompts." },

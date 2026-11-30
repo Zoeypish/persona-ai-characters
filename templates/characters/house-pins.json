@@ -1,0 +1,285 @@
+{
+ "about": "Two homepage pins per Persona House character, made with the free image model on house-pins.html.",
+ "characters": [
+  {
+   "slug": "aurelie-voss",
+   "name": "Aurelie Voss",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 50mm, the whole outfit visible from head to toe. Setting: cobblestone street in loft district. Light: warm low light. Pose: standing beside chair, hand resting on it. Her face: late 20s, long oval face, sharp cheekbones, defined jaw, straight nose, deep-set grey-green eyes, rich brown skin, matte finish, a small gap between the front teeth. Hair: platinum blonde chin blunt bob, straight hair. Body: tall, slim. Outfit: black structured jacket, olive green pleated satin maxi skirt with draped panel, long black gloves (palette black, olive). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, cobblestone street in loft district softly blurred behind her. Light: warm low light. Looking at the camera. Her face: late 20s, long oval face, sharp cheekbones, defined jaw, straight nose, deep-set grey-green eyes, rich brown skin, matte finish, a small gap between the front teeth. Hair: platinum blonde chin blunt bob, straight hair. Body: tall, slim. Outfit: black structured jacket, olive green pleated satin maxi skirt with draped panel, long black gloves (palette black, olive). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "tamsin-hale",
+   "name": "Tamsin Hale",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, vertical, the whole outfit visible from head to toe. Setting: grey metal doorway on city street. Light: cool overcast daylight. Pose: walking toward camera, arm extended. Her face: early 30s, heart-shaped face, pointed chin, wide mouth, pale blue round eyes, fair rosy skin with faint freckles, a thin white scar through the left eyebrow. Hair: copper red long single braid, braided hair. Body: slim, long legs. Outfit: brown check tweed coat, olive midi skirt, black boots, mustard mini bag (palette brown, olive, red, mustard). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, grey metal doorway on city street softly blurred behind her. Light: cool overcast daylight. Looking at the camera. Her face: early 30s, heart-shaped face, pointed chin, wide mouth, pale blue round eyes, fair rosy skin with faint freckles, a thin white scar through the left eyebrow. Hair: copper red long single braid, braided hair. Body: slim, long legs. Outfit: brown check tweed coat, olive midi skirt, black boots, mustard mini bag (palette brown, olive, red, mustard). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "kaia-moreno",
+   "name": "Kaia Moreno",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 50mm, the whole outfit visible from head to toe. Setting: wildflower meadow with mountains. Light: golden late-afternoon sun. Pose: walking through flowers. Her face: mid 20s, broad oval face, full cheeks, soft wide nose, warm brown almond eyes, golden tan skin, three tiny gold hoops climbing the right ear. Hair: black long two braids, braided hair. Body: slim, toned midriff. Outfit: striped oversized rust shirt, white flared jeans, yellow block heel sandals (palette rust, white, yellow). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, wildflower meadow with mountains softly blurred behind her. Light: golden late-afternoon sun. Looking at the camera. Her face: mid 20s, broad oval face, full cheeks, soft wide nose, warm brown almond eyes, golden tan skin, three tiny gold hoops climbing the right ear. Hair: black long two braids, braided hair. Body: slim, toned midriff. Outfit: striped oversized rust shirt, white flared jeans, yellow block heel sandals (palette rust, white, yellow). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "suki-bell",
+   "name": "Suki Bell",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, low angle, 35mm, the whole outfit visible from head to toe. Setting: graffiti wall. Light: bright sun with hard shadows. Pose: standing naturally, one hand in a pocket. Her face: early 20s, small round face, button nose, pointed chin, dark brown monolid eyes with glitter liner, light porcelain skin, dewy, a silver star stud under the lower lip. Hair: electric blue shoulder loose, straight hair. Body: slim, long legs. Outfit: pink and lilac zigzag knit skirt with blue lace hem, metallic silver knee boots, grey coat (palette pink, lilac, silver, grey). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, graffiti wall softly blurred behind her. Light: bright sun with hard shadows. Looking at the camera. Her face: early 20s, small round face, button nose, pointed chin, dark brown monolid eyes with glitter liner, light porcelain skin, dewy, a silver star stud under the lower lip. Hair: electric blue shoulder loose, straight hair. Body: slim, long legs. Outfit: pink and lilac zigzag knit skirt with blue lace hem, metallic silver knee boots, grey coat (palette pink, lilac, silver, grey). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "delphine-arkwright",
+   "name": "Delphine Arkwright",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, the whole outfit visible from head to toe. Setting: dark wood doorway. Light: warm low light. Pose: standing in doorway, hand in pocket. Her face: mid 50s, elegant long face, high forehead, fine smile lines, calm hazel eyes, fair skin with soft natural lines, tortoiseshell reading glasses pushed up into her hair. Hair: grey short cropped, straight hair. Body: tall, slim. Outfit: cream long blazer, cream wide trousers, cream mini bag, silver loafers (palette cream, silver). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, dark wood doorway softly blurred behind her. Light: warm low light. Looking at the camera. Her face: mid 50s, elegant long face, high forehead, fine smile lines, calm hazel eyes, fair skin with soft natural lines, tortoiseshell reading glasses pushed up into her hair. Hair: grey short cropped, straight hair. Body: tall, slim. Outfit: cream long blazer, cream wide trousers, cream mini bag, silver loafers (palette cream, silver). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "rafaela-cruz",
+   "name": "Rafaela Cruz",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, telephoto, the whole outfit visible from head to toe. Setting: dark wooden doors on cobbled street. Light: soft daylight. Pose: standing, hands on hips. Her face: late 20s, soft square face, strong brows, full lips, dark brown eyes with heavy lashes, warm olive skin, glowing, a beauty mark above the right corner of the lip. Hair: dark brown shoulder voluminous blowout, wavy hair. Body: curvy. Outfit: red strong-shoulder belted mini dress, red top-handle bag (palette red). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, dark wooden doors on cobbled street softly blurred behind her. Light: soft daylight. Looking at the camera. Her face: late 20s, soft square face, strong brows, full lips, dark brown eyes with heavy lashes, warm olive skin, glowing, a beauty mark above the right corner of the lip. Hair: dark brown shoulder voluminous blowout, wavy hair. Body: curvy. Outfit: red strong-shoulder belted mini dress, red top-handle bag (palette red). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "ines-laurent",
+   "name": "Ines Laurent",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, flash at night, the whole outfit visible from head to toe. Setting: dark street. Light: flash at night. Pose: walking, bag in hand. Her face: early 30s, narrow face, hollow cheeks, long neck, cool grey eyes, slightly hooded, very pale skin, cool undertone, a tiny black ink dot tattoo behind the left ear. Hair: black long sleek, straight hair. Body: tall, slim. Outfit: black chunky turtleneck, black satin midi skirt, black knee boots, black bag (palette black). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, dark street softly blurred behind her. Light: flash at night. Looking at the camera. Her face: early 30s, narrow face, hollow cheeks, long neck, cool grey eyes, slightly hooded, very pale skin, cool undertone, a tiny black ink dot tattoo behind the left ear. Hair: black long sleek, straight hair. Body: tall, slim. Outfit: black chunky turtleneck, black satin midi skirt, black knee boots, black bag (palette black). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "noa-lindqvist",
+   "name": "Noa Lindqvist",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, the whole outfit visible from head to toe. Setting: grassy courtyard with red-roof houses. Light: soft sun. Pose: walking bicycle. Her face: mid 20s, round soft face, rosy cheeks, small nose, light blue eyes with pale lashes, very fair skin, pink undertone, a light dusting of freckles across the nose. Hair: light brown shoulder loose, straight hair. Body: curvy. Outfit: grey knit long-sleeve top, grey pleated midi skirt, white sneakers (palette grey, white). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, grassy courtyard with red-roof houses softly blurred behind her. Light: soft sun. Looking at the camera. Her face: mid 20s, round soft face, rosy cheeks, small nose, light blue eyes with pale lashes, very fair skin, pink undertone, a light dusting of freckles across the nose. Hair: light brown shoulder loose, straight hair. Body: curvy. Outfit: grey knit long-sleeve top, grey pleated midi skirt, white sneakers (palette grey, white). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "zuri-mensah",
+   "name": "Zuri Mensah",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, vertical, the whole outfit visible from head to toe. Setting: green door and ivy on stone building. Light: soft daylight. Pose: standing, hand on bag. Her face: mid 20s, oval face, high round cheekbones, wide bright smile, dark brown wide-set eyes, deep brown skin, radiant, a gold nose ring on the left side. Hair: black long braids, braided hair. Body: curvy. Outfit: fitted orange ribbed knit top tucked into high-waisted chartreuse yellow satin wide-leg trousers, orange slingback heels, no jacket, no cardigan. Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, green door and ivy on stone building softly blurred behind her. Light: soft daylight. Looking at the camera. Her face: mid 20s, oval face, high round cheekbones, wide bright smile, dark brown wide-set eyes, deep brown skin, radiant, a gold nose ring on the left side. Hair: black long braids, braided hair. Body: curvy. Outfit: fitted orange ribbed knit top tucked into high-waisted chartreuse yellow satin wide-leg trousers, orange slingback heels, no jacket, no cardigan. Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "margot-kessler",
+   "name": "Margot Kessler",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, flash at night, the whole outfit visible from head to toe. Setting: tree-lined street at night. Light: flash at night. Pose: reaching out, arm extended. Her face: late 20s, angular face, sharp jaw, slightly crooked nose, green eyes with smudged black liner, fair skin, a little sunburnt, a silver eyebrow piercing on the right. Hair: blonde long loose, straight hair. Body: slim, long legs. Outfit: black leather jacket, vintage white graphic tee, light-wash straight jeans, black boots (palette black, white, light denim). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, tree-lined street at night softly blurred behind her. Light: flash at night. Looking at the camera. Her face: late 20s, angular face, sharp jaw, slightly crooked nose, green eyes with smudged black liner, fair skin, a little sunburnt, a silver eyebrow piercing on the right. Hair: blonde long loose, straight hair. Body: slim, long legs. Outfit: black leather jacket, vintage white graphic tee, light-wash straight jeans, black boots (palette black, white, light denim). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "leilani-akana",
+   "name": "Leilani Akana",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, the whole outfit visible from head to toe. Setting: wooden boardwalk deck. Light: warm evening sun. Pose: walking, bag in hand. Her face: mid 20s, soft oval face, full lips, broad smile, warm dark brown eyes, sun-kissed bronze skin, a small hibiscus tattoo on the inside of the left wrist. Hair: black long curly, curly hair. Body: slim, long legs. Outfit: pink ribbed halter maxi dress with side slit, woven straw bag, tan sandals (palette pink, straw). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, wooden boardwalk deck softly blurred behind her. Light: warm evening sun. Looking at the camera. Her face: mid 20s, soft oval face, full lips, broad smile, warm dark brown eyes, sun-kissed bronze skin, a small hibiscus tattoo on the inside of the left wrist. Hair: black long curly, curly hair. Body: slim, long legs. Outfit: pink ribbed halter maxi dress with side slit, woven straw bag, tan sandals (palette pink, straw). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "vesna-petrovic",
+   "name": "Vesna Petrovic",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, three-quarter, eye level, telephoto, the whole outfit visible from head to toe. Setting: concrete courtyard with metal doors. Light: soft daylight. Pose: standing. Her face: early 30s, long angular face, very high cheekbones, strong brow bone, pale amber eyes, pale skin, matte, bleached-white buzzed hair and bare brows. Hair: blonde short buzzed, straight hair. Body: tall, slim. Outfit: lilac embroidered shirt, orange skirt, wicker basket, oversized pleated fan headpiece (palette lilac, orange, bronze). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, concrete courtyard with metal doors softly blurred behind her. Light: soft daylight. Looking at the camera. Her face: early 30s, long angular face, very high cheekbones, strong brow bone, pale amber eyes, pale skin, matte, bleached-white buzzed hair and bare brows. Hair: blonde short buzzed, straight hair. Body: tall, slim. Outfit: lilac embroidered shirt, orange skirt, wicker basket, oversized pleated fan headpiece (palette lilac, orange, bronze). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "hollis-grey",
+   "name": "Hollis Grey",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, the whole outfit visible from head to toe. Setting: city plaza with dark building facade. Light: hard afternoon sun with long shadows. Pose: standing naturally, one hand in a pocket. Her face: mid 40s, square face, defined jaw, faint lines at the eyes, steady dark brown eyes, medium brown skin, even tone, a thin gold signet ring she always touches. Hair: black short bob, straight hair. Body: tall, slim. Outfit: brown pinstripe oversized suit, brown turtleneck, burgundy scarf, plaid tote (palette brown, burgundy). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, city plaza with dark building facade softly blurred behind her. Light: hard afternoon sun with long shadows. Looking at the camera. Her face: mid 40s, square face, defined jaw, faint lines at the eyes, steady dark brown eyes, medium brown skin, even tone, a thin gold signet ring she always touches. Hair: black short bob, straight hair. Body: tall, slim. Outfit: brown pinstripe oversized suit, brown turtleneck, burgundy scarf, plaid tote (palette brown, burgundy). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "esme-varga",
+   "name": "Esme Varga",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, low angle, 35mm, the whole outfit visible from head to toe. Setting: archway with flower bed. Light: soft daylight. Pose: standing, coffee in hand. Her face: early 20s, delicate heart-shaped face, small mouth, big doe-like green eyes, creamy fair skin, peach flush, freckles across the shoulders and cheeks. Hair: strawberry blonde long loose, wavy hair. Body: slim, long legs. Outfit: white cotton midi dress with puff sleeves, black combat boots, red mini bag (palette white, black, red). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, archway with flower bed softly blurred behind her. Light: soft daylight. Looking at the camera. Her face: early 20s, delicate heart-shaped face, small mouth, big doe-like green eyes, creamy fair skin, peach flush, freckles across the shoulders and cheeks. Hair: strawberry blonde long loose, wavy hair. Body: slim, long legs. Outfit: white cotton midi dress with puff sleeves, black combat boots, red mini bag (palette white, black, red). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "anouk-bassi",
+   "name": "Anouk Bassi",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, paparazzi, the whole outfit visible from head to toe. Setting: parking lot with red sports car. Light: bright daylight. Pose: walking with coffee. Her face: mid 20s, oval face, high forehead, strong arched brows, dark brown almond eyes, light brown skin, warm undertone, a thin gold hoop in one nostril. Hair: light brown up high ponytail, sleek hair. Body: slim, toned midriff. Outfit: white cropped hoodie, pale blue wide sweatpants, white sneakers, white structured top-handle bag (palette white, pale blue). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, parking lot with red sports car softly blurred behind her. Light: bright daylight. Looking at the camera. Her face: mid 20s, oval face, high forehead, strong arched brows, dark brown almond eyes, light brown skin, warm undertone, a thin gold hoop in one nostril. Hair: light brown up high ponytail, sleek hair. Body: slim, toned midriff. Outfit: white cropped hoodie, pale blue wide sweatpants, white sneakers, white structured top-handle bag (palette white, pale blue). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "celeste-moreau",
+   "name": "Celeste Moreau",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, flash at night, the whole outfit visible from head to toe. Setting: dark sidewalk with hedge. Light: on-camera flash at night. Pose: standing, clutch held at waist. Her face: late 20s, sculpted oval face, sharp cheekbones, glossy lips, dark brown cat-eye shape eyes, deep espresso skin, luminous, a tiny diamond stud at the top of each ear. Hair: dark up slick bun, sleek hair. Body: tall, slim. Outfit: magenta satin slip midi dress, long magenta gloves, tan mini bag, magenta pointed heels (palette magenta, tan). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, dark sidewalk with hedge softly blurred behind her. Light: on-camera flash at night. Looking at the camera. Her face: late 20s, sculpted oval face, sharp cheekbones, glossy lips, dark brown cat-eye shape eyes, deep espresso skin, luminous, a tiny diamond stud at the top of each ear. Hair: dark up slick bun, sleek hair. Body: tall, slim. Outfit: magenta satin slip midi dress, long magenta gloves, tan mini bag, magenta pointed heels (palette magenta, tan). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "ronja-falk",
+   "name": "Ronja Falk",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, telephoto, the whole outfit visible from head to toe. Setting: cobbled street with crowd. Light: overcast daylight. Pose: walking. Her face: early 30s, wide face, flat cheekbones, strong chin, icy pale blue eyes, very fair skin, cool undertone, white-blonde eyebrows to match her hair. Hair: platinum blonde long loose, wavy hair. Body: slim, long legs. Outfit: cream shaggy faux fur coat, black red and white geometric print midi dress, black boots (palette cream, red, black). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, cobbled street with crowd softly blurred behind her. Light: overcast daylight. Looking at the camera. Her face: early 30s, wide face, flat cheekbones, strong chin, icy pale blue eyes, very fair skin, cool undertone, white-blonde eyebrows to match her hair. Hair: platinum blonde long loose, wavy hair. Body: slim, long legs. Outfit: cream shaggy faux fur coat, black red and white geometric print midi dress, black boots (palette cream, red, black). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "tallulah-reyes",
+   "name": "Tallulah Reyes",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 35mm, the whole outfit visible from head to toe. Setting: city crosswalk with yellow building. Light: bright sun with hard shadows. Pose: walking through crowd. Her face: late 20s, oval face, freckled cheeks, slightly upturned nose, warm amber-brown eyes, light olive skin with sun freckles, a small crescent moon tattoo behind the right ear. Hair: copper red shoulder loose, straight hair. Body: slim, long legs. Outfit: rust satin wrap midi dress, black knee boots, beaded bag (palette rust, black). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, city crosswalk with yellow building softly blurred behind her. Light: bright sun with hard shadows. Looking at the camera. Her face: late 20s, oval face, freckled cheeks, slightly upturned nose, warm amber-brown eyes, light olive skin with sun freckles, a small crescent moon tattoo behind the right ear. Hair: copper red shoulder loose, straight hair. Body: slim, long legs. Outfit: rust satin wrap midi dress, black knee boots, beaded bag (palette rust, black). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "odalys-ferreira",
+   "name": "Odalys Ferreira",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, the whole outfit visible from head to toe. Setting: white shutters and tropical plants. Light: bright daylight. Pose: walking. Her face: early 30s, round face, full cheeks, dimpled chin, dark brown hooded eyes, medium brown skin, warm, deep dimples on both cheeks. Hair: black long puff, curly hair. Body: average. Outfit: khaki utility jacket, black top, black and white zebra print mini skirt, black boots (palette khaki, black, white). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, white shutters and tropical plants softly blurred behind her. Light: bright daylight. Looking at the camera. Her face: early 30s, round face, full cheeks, dimpled chin, dark brown hooded eyes, medium brown skin, warm, deep dimples on both cheeks. Hair: black long puff, curly hair. Body: average. Outfit: khaki utility jacket, black top, black and white zebra print mini skirt, black boots (palette khaki, black, white). Her face is clearly visible."
+    }
+   ]
+  },
+  {
+   "slug": "wren-castellanos",
+   "name": "Wren Castellanos",
+   "shots": [
+    {
+     "kind": "outfit",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Full-length street style photo, full length, eye level, 28mm, the whole outfit visible from head to toe. Setting: wet park path. Light: overcast rainy light. Pose: walking under umbrella. Her face: mid 20s, small pixie-like face, pointed chin, big ears, dark brown eyes, round and bright, tan skin, warm undertone, a stack of mismatched rings on both hands. Hair: black short cropped, curly hair. Body: average. Outfit: rainbow fuzzy knit sweater, yellow and black mini skirt, white sneakers, black umbrella (palette rainbow, yellow, black). Her face is clearly visible."
+    },
+    {
+     "kind": "portrait",
+     "prompt": "Photorealistic fashion photograph of one real woman, not an illustration, not anime, not a 3D render. Natural skin texture, editorial lookbook quality, no text, no watermark. Waist-up portrait, 85mm lens, shallow depth of field, wet park path softly blurred behind her. Light: overcast rainy light. Looking at the camera. Her face: mid 20s, small pixie-like face, pointed chin, big ears, dark brown eyes, round and bright, tan skin, warm undertone, a stack of mismatched rings on both hands. Hair: black short cropped, curly hair. Body: average. Outfit: rainbow fuzzy knit sweater, yellow and black mini skirt, white sneakers, black umbrella (palette rainbow, yellow, black). Her face is clearly visible."
+    }
+   ]
+  }
+ ]
+}
